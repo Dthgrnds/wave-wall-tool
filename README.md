@@ -44,6 +44,7 @@ area**, so the only difference is the wall pattern.
 
 
 <img width="520" height="215" alt="Screenshot 2026-12-01 at 10 07 49" src="https://github.com/user-attachments/assets/127a880a-d0dd-4dac-b2bf-03203d723927" />
+
 *(data from test printings)*
 
 
