@@ -18,10 +18,18 @@ and the closed bottom/top sections. The tool reports bridge length, open
 area, contact per band joint and volume, and warns about values outside the
 range tested in PETG prints.
 
+## Polygon walls
+
+Choose **Shape › Polygon walls** for a tube whose cross-section is a regular
+polygon with rounded corners (4 sides makes square walls, up to 12 sides).
+The wave runs along the whole outline, around the corners too, and is
+rounded to a whole number of waves so each loop closes. Corners must be
+rounded enough that the inner edge of the band does not fold; the tool gives
+the minimum corner radius for the chosen gap and line width.
+
 ## Domes
 
-Choose **Shape › Dome** (or the *Ø100 dome* preset) to generate a
-hemispherical wave-lattice dome, for example a microphone blimp cage. The
+Choose **Shape › Dome** to generate a hemispherical wave-lattice dome. The
 bands follow the dome and are spaced along its surface; each band takes the
 whole wave count nearest the target density, so counts drop one at a time
 towards the top without flat transition rings, and the spots where
