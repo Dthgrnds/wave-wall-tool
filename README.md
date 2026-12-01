@@ -7,6 +7,8 @@ loops (no retractions), with one short bridge per gap.
 
 **'This means that perforated walls can print around 30% faster than ordinary designs'**
 
+<img width="1007" height="699" alt="Untitled" src="https://github.com/user-attachments/assets/25c13aa2-a7cb-4c0e-9ad2-670b21aa8e8a" />
+
 **Use it:** https://tools.tilvik.com, or download `index.html` and open it
 locally. It is a single static file (HTML, JavaScript and WebAssembly) and
 needs no server or internet connection.
@@ -39,6 +41,9 @@ area**, so the only difference is the wall pattern.
 | **Very sparse wave** | Bridges about twice as long as the dense wave's, to find the bridging limit. |
 | **Thin slotted wall** | A conventional wall with vertical slots, as thin as can be printed (two lines) with the narrowest printable ribs. This is the closest a slotted wall gets to the wave's small layer-to-layer contact. |
 | **Thick slotted wall** | A slotted wall three lines thick, so it uses about the same material as the wave walls. |
+
+<img width="1312" height="706" alt="Screenshot 2026-12-01 at 10 26 22" src="https://github.com/user-attachments/assets/467c1a96-27a6-428d-b6ea-038e0ff6d1aa" />
+
 
 A slotted wall cannot be as thin as a wave wall at its weakest layer: its
 ribs would have to be far narrower than one printed line. Even the thin
