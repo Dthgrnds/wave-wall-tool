@@ -24,6 +24,24 @@ Requires SolidCraft 0.53 or later.
 3. **Wave-Lattice Perforated Tube** appears in the **Model** tab and the
    **Plugins** menu.
 
+## Entries
+
+The plugin adds three commands to the **Model** tab and the **Plugins** menu:
+
+- **tube** — a round tube (the fields below).
+- **polygon** — polygon walls: a regular polygon with rounded corners, 3–12
+  sides (4 = square). Width across flats and corner radius are measured at
+  the outer wave crests; too sharp a corner is refused with the minimum
+  radius for your gap and line width.
+- **along** — a wall along **sketch curves you pick**: a closed profile
+  (lines, arcs, circles, fit-point splines) gives a closed wall; connected
+  open curves, picked in order, give a free-standing wall with solid end
+  posts. **Curve on** chooses whether the curve is the wall's outer face, its
+  centre or its inner face (for open curves, "outer" is the right-hand side
+  looking along the curve as drawn). The wall rises from the picked sketch's
+  plane. Splines are traced with SolidCraft's own construction (chord-length
+  cubic, natural or periodic), measured to within 0.001 mm.
+
 ## Use
 
 Run **Wave-Lattice Perforated Tube**, set the values and press OK. Each field

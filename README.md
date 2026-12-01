@@ -49,7 +49,8 @@ as one solid, editable body instead of an STL mesh. Download
 `wave-lattice-perforated-tube.zip` from the
 [releases](https://github.com/Dthgrnds/wave-wall-tool/releases) and install
 it under **Preferences › Plugins › Install plugin…**. Source, build steps and
-details: [`solidcraft-plugin/`](solidcraft-plugin/).
+details: [`solidcraft-plugin/`](solidcraft-plugin/). Besides round tubes it builds polygon walls and walls along
+sketch curves you pick (closed profiles or open curves).
 
 ## Why a wave wall? Test results
 

@@ -1,0 +1,22 @@
+{
+  "entry": "along",
+  "design": "curves.sc",
+  "params": {
+    "path": [
+      {
+        "type": "external_sketch_curve",
+        "sketch": 2,
+        "id": "s1"
+      }
+    ],
+    "curve_on": "centre",
+    "height": 12,
+    "bottom_wall": 2,
+    "top_wall": 2
+  },
+  "expect": {
+    "model": {
+      "body_count": 1
+    }
+  }
+}
