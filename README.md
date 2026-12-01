@@ -47,6 +47,7 @@ area**, so the only difference is the wall pattern.
 *(data from test printings)*
 
 
+
 A slotted wall cannot be as thin as a wave wall at its weakest layer: its
 ribs would have to be far narrower than one printed line. Even the thin
 slotted wall keeps roughly twice the wave's contact area where its layers
