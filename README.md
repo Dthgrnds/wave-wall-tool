@@ -3,7 +3,9 @@
 Generate wave-lattice tubes in your browser and download them as STL:
 perforated tube walls built from stacked wavy bands, half a wave apart, that
 touch where they cross and leave gaps between. Every layer prints as closed
-loops (no retractions), with one short bridge per gap.
+loops (no retractions), with one short bridge per gap. 
+
+**This means that perforated walls can print around 30% faster than ordinary designs**
 
 **Use it:** https://tools.tilvik.com, or download `index.html` and open it
 locally. It is a single static file (HTML, JavaScript and WebAssembly) and
@@ -16,12 +18,12 @@ range tested in PETG prints.
 
 ## Why a wave wall? Test results
 
-The tool came out of a 3D-printed activated-carbon filter, which needs a
-perforated tube that holds back loose granules but lets air through. A
+The tool came out of the need to make perforated walls for a 3D-printed activated-carbon filter, which needs a
+perforated tube that holds back loose active charcoal granules but lets air through. A
 conventional slotted wall prints slowly: through every row of slots each
 layer breaks into dozens of separate ribs, and the nozzle has to travel and
 retract between them. The wave wall was designed so that every layer is a
-few continuous closed loops instead.
+few continuous closed loops instead. The design was inspired from the user Psychprod at https://cults3d.com/en/3d-model/tool/fast-print-in-spool-desiccant-silica-gel-container-with-hygrometer and updated to allow different numbers of waves per centimeters.
 
 ### What was compared, and why
 
