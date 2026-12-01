@@ -1,0 +1,29 @@
+{
+  "id": "wave-lattice-perforated-tube",
+  "name": "Wave-Lattice Perforated Tube",
+  "version": "0.1.0",
+  "description": "Builds a perforated tube whose wall is stacked wavy bands: every layer prints as closed loops, with one short bridge per gap.",
+  "capabilities": ["commands@0.2"],
+  "runtime": {
+    "module": "wave-lattice-perforated-tube.wasm",
+    "commands": ["sketch.create", "sketch.spline.fit_point", "sketch.circle.center", "solid.extrude", "solid.pattern.rectangular", "solid.combine", "solid.cylinder"],
+    "entries": [{
+      "name": "tube",
+      "effect": "edit",
+      "input_schema": {"type": "object", "properties": {
+        "outer_diameter": {"type": "number", "title": "Outer diameter", "default": 90, "minimum": 10, "unit": "mm", "description": "Outside of the tube, at the tips of the outer wave crests."},
+        "height": {"type": "number", "title": "Height", "default": 205, "minimum": 4, "unit": "mm", "description": "Total height, including the closed bottom and top walls."},
+        "line_width": {"type": "number", "title": "Line width", "default": 1.2, "minimum": 0.4, "unit": "mm", "description": "Width of each band. Use a whole multiple of your extrusion width (1.2 mm = 2 × 0.6 or 3 × 0.4). Wider lines make much stronger crossing points."},
+        "max_gap": {"type": "number", "title": "Max gap", "default": 2.0, "minimum": 0.2, "unit": "mm", "description": "Widest opening between two bands. Keep it below the smallest particle the wall must hold back."},
+        "waves_per_cm": {"type": "number", "title": "Waves per cm", "default": 0.75, "minimum": 0.1, "description": "Wave density along the band, rounded to whole waves per turn. More waves: more crossing points (stronger) and shorter bridges. Tested in PETG: 0.6–1.0, 0.75 preferred."},
+        "band_height": {"type": "number", "title": "Band height", "default": 2.0, "minimum": 0.4, "unit": "mm", "description": "Height of one band, i.e. one row of openings. Lower bands give more open area. Stretched so whole bands fill the zone."},
+        "bottom_wall": {"type": "number", "title": "Bottom wall", "default": 8, "minimum": 0, "unit": "mm", "description": "Solid ring at the bottom, as deep as the wall. 0: the bands start on the bed."},
+        "floor": {"type": "number", "title": "Floor", "default": 2, "minimum": 0, "unit": "mm", "description": "Closed bottom disc inside the bottom wall. 0: an open tube."},
+        "top_wall": {"type": "number", "title": "Top wall", "default": 25, "minimum": 0, "unit": "mm", "description": "Solid ring at the top, e.g. for a lid or gasket. 0: the tube ends with a band."},
+        "top_inset": {"type": "number", "title": "Top ring inset", "default": 0.3, "minimum": 0, "unit": "mm", "description": "Makes the top ring this much narrower on each side, so the crests run into it instead of touching its edge."}
+      }},
+      "slots": [{"kind": "ribbon", "name": "Model"}]
+    }],
+    "limits": {"fuel": 2000000000, "memory_mib": 32, "deadline_ms": 5000}
+  }
+}

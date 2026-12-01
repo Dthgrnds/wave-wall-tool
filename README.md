@@ -18,6 +18,16 @@ and the closed bottom/top sections. The tool reports bridge length, open
 area, contact per band joint and volume, and warns about values outside the
 range tested in PETG prints.
 
+## Also as a SolidCraft plugin
+
+**Wave-Lattice Perforated Tube** builds the same tubes inside
+[SolidCraft](https://github.com/tangency-labs/solidcraft) (0.53 or later),
+as one solid, editable body instead of an STL mesh. Download
+`wave-lattice-perforated-tube.zip` from the
+[releases](https://github.com/Dthgrnds/wave-wall-tool/releases) and install
+it under **Preferences › Plugins › Install plugin…**. Source, build steps and
+details: [`solidcraft-plugin/`](solidcraft-plugin/).
+
 ## Why a wave wall? Test results
 
 The tool came out of the need to make perforated walls for a 3D-printed activated-carbon filter, which needs a
@@ -110,7 +120,9 @@ use them to compare variants, not as absolute times. Not yet tested:
 full-height tubes, measured breaking loads, and a 0.4 mm nozzle.
 
 ## Licenses
-- This tool: MIT (`LICENSE`).
+- This tool and the SolidCraft plugin: MIT (`LICENSE`).
+- The plugin's copy of SolidCraft's plugin interface (`plugin.wit`):
+  Apache-2.0, see `solidcraft-plugin/wave-lattice-perforated-tube-src/wit/`.
 - Bundled: [three.js](https://threejs.org) r128 (MIT) and
   [manifold-3d](https://github.com/elalish/manifold) 3.5.5 (Apache-2.0); see
   `licenses/`.

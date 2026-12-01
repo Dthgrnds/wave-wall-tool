@@ -1,0 +1,8 @@
+{
+  "entry": "tube",
+  "params": {},
+  "expect": {
+    "reply": {"result": {"waves_per_turn": 20, "bands": 86}},
+    "model": {"body_count": 1}
+  }
+}
