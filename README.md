@@ -5,7 +5,7 @@ perforated tube walls built from stacked wavy bands, half a wave apart, that
 touch where they cross and leave gaps between. Every layer prints as closed
 loops (no retractions), with one short bridge per gap. 
 
-**This means that perforated walls can print around 30% faster than ordinary designs**
+**'This means that perforated walls can print around 30% faster than ordinary designs'**
 
 **Use it:** https://tools.tilvik.com, or download `index.html` and open it
 locally. It is a single static file (HTML, JavaScript and WebAssembly) and
