@@ -42,7 +42,8 @@ area**, so the only difference is the wall pattern.
 | **Thin slotted wall** | A conventional wall with vertical slots, as thin as can be printed (two lines) with the narrowest printable ribs. This is the closest a slotted wall gets to the wave's small layer-to-layer contact. |
 | **Thick slotted wall** | A slotted wall three lines thick, so it uses about the same material as the wave walls. |
 
-<img width="1312" height="706" alt="Screenshot 2026-12-01 at 10 26 22" src="https://github.com/user-attachments/assets/467c1a96-27a6-428d-b6ea-038e0ff6d1aa" />
+<img width="520" height="215" alt="Screenshot 2026-12-01 at 10 07 49" src="https://github.com/user-attachments/assets/127a880a-d0dd-4dac-b2bf-03203d723927" />
+
 
 
 A slotted wall cannot be as thin as a wave wall at its weakest layer: its
