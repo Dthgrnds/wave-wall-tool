@@ -51,7 +51,6 @@ select { font-family: var(--font-body) }
 input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px }
 .unit { color: var(--muted); font-size: 12px; margin-left: 2px }
 .field { display: grid; gap: 4px }
-.fields { display: flex; flex-direction: column; gap: 18px }
 input[aria-invalid="true"] { border-color: var(--bad); color: var(--bad) }
 details { font-size: 13px; color: var(--muted) }
 details summary { cursor: pointer; font-size: 12px; color: var(--accent); width: max-content; list-style: none }
@@ -100,22 +99,15 @@ button:disabled { opacity: 0.5; cursor: default }
 <div class="wrap">
   <header>
     <h1>Wave Tube Generator</h1>
-    <p>Perforated tubes and domes whose walls print as closed loops: stacked wavy bands, half a wave apart, touch where they cross and leave gaps between. No retractions, one short bridge per gap.</p>
+    <p>Perforated tube walls that print as closed loops: stacked wavy bands, half a wave apart, touch where they cross and leave gaps between. No retractions, one short bridge per gap.</p>
   </header>
 
   <form class="panel" id="params" autocomplete="off" novalidate>
     <fieldset>
-      <h2>Shape</h2>
-      <div class="row"><label for="shape">Shape</label>
-        <select id="shape">
-          <option value="tube">Tube</option>
-          <option value="poly">Polygon walls</option>
-          <option value="dome">Dome</option>
-        </select></div>
+      <h2>Values</h2>
       <div class="row"><span></span><button type="button" id="reset">Reset values</button></div>
       <p class="tip">Decimals take a comma or a point. Arrow keys step the value.</p>
     </fieldset>
-  <div id="tubeFields" class="fields">
     <fieldset>
       <h2>Tube</h2>
       <div class="field">
@@ -172,150 +164,6 @@ button:disabled { opacity: 0.5; cursor: default }
         <details id="pointsPerWave-more"><summary>More</summary><p>Points per wavelength along the band edges. 32 keeps the edges within about 0.01 mm of the true curve; 16 stays within about 0.04 mm and halves the file size. Higher values only make the STL larger.</p><p class="range"><b>Range</b> 16–64. The file size grows in proportion.</p></details>
       </div>
     </fieldset>
-  </div>
-  <div id="polyFields" class="fields" hidden>
-    <fieldset>
-      <h2>Polygon</h2>
-      <div class="field">
-        <div class="row"><label for="polySides">Sides<small>Number of sides of the cross-section. 4 makes square walls.</small></label><input id="polySides" type="text" inputmode="decimal" spellcheck="false" data-step="1" aria-describedby="polySides-more"></div>
-        <details id="polySides-more"><summary>More</summary><p>A regular polygon with rounded corners. The wave runs along the whole outline, around the corners too.</p><p class="range"><b>Range</b> 3–12. Example: 4.</p></details>
-      </div>
-      <div class="field">
-        <div class="row"><label for="polyWidth">Width across flats <span class="unit">mm</span><small>Outside width between two opposite sides, at the outer wave crests.</small></label><input id="polyWidth" type="text" inputmode="decimal" spellcheck="false" data-step="0.5" aria-describedby="polyWidth-more"></div>
-        <details id="polyWidth-more"><summary>More</summary><p>For an odd number of sides, this is twice the distance from the centre to a side.</p><p class="range"><b>Range</b> 20–250 mm. Example: 90 mm.</p></details>
-      </div>
-      <div class="field">
-        <div class="row"><label for="polyCorner">Corner radius <span class="unit">mm</span><small>Rounding of the outer corners.</small></label><input id="polyCorner" type="text" inputmode="decimal" spellcheck="false" data-step="0.5" aria-describedby="polyCorner-more"></div>
-        <details id="polyCorner-more"><summary>More</summary><p>The band bends around each corner. If the corner is too sharp, the inner edge of the band folds over itself, so there is a minimum: about twice the wall depth from the centre of the wave plus half a line (5 mm for a 2 mm gap and 1.2 mm line). Larger corners look softer and print faster.</p><p class="range"><b>Range</b> From that minimum up to just under half the width. Example: 12 mm.</p></details>
-      </div>
-      <div class="field">
-        <div class="row"><label for="polyHeight">Height <span class="unit">mm</span><small>Total height, including the closed walls.</small></label><input id="polyHeight" type="text" inputmode="decimal" spellcheck="false" data-step="1" aria-describedby="polyHeight-more"></div>
-        <details id="polyHeight-more"><summary>More</summary><p>The perforated zone between the bottom and top walls is filled with whole bands.</p><p class="range"><b>Range</b> Up to your printer&#x27;s build height.</p></details>
-      </div>
-    </fieldset>
-    <fieldset>
-      <h2>Lattice</h2>
-      <div class="field">
-        <div class="row"><label for="polyLine">Line width <span class="unit">mm</span><small>Width of each wavy band, measured across the band.</small></label><input id="polyLine" type="text" inputmode="decimal" spellcheck="false" data-step="0.1" aria-describedby="polyLine-more"></div>
-        <details id="polyLine-more"><summary>More</summary><p>Use a whole multiple of your extrusion width (1.2 mm = 2 × 0.6 or 3 × 0.4). Wider lines make stronger crossing points.</p><p class="range"><b>Range</b> 0.8–2.4 mm. Example: 1.2 mm.</p></details>
-      </div>
-      <div class="field">
-        <div class="row"><label for="polyGap">Max gap <span class="unit">mm</span><small>Widest opening between two neighbouring bands.</small></label><input id="polyGap" type="text" inputmode="decimal" spellcheck="false" data-step="0.1" aria-describedby="polyGap-more"></div>
-        <details id="polyGap-more"><summary>More</summary><p>A larger gap gives more open area but a deeper wall and needs larger corners.</p><p class="range"><b>Range</b> 0.8–3 mm. Example: 2 mm.</p></details>
-      </div>
-      <div class="field">
-        <div class="row"><label for="polyWavesPerCm">Waves per cm<small>How densely the bands wave along the outline.</small></label><input id="polyWavesPerCm" type="text" inputmode="decimal" spellcheck="false" data-step="0.01" aria-describedby="polyWavesPerCm-more"></div>
-        <details id="polyWavesPerCm-more"><summary>More</summary><p>Rounded to a whole number of waves around the outline so each loop closes. More waves make more crossing points (a stronger wall) and shorter bridges.</p><p class="range"><b>Range</b> 0.6–1.0. Example: 0.75.</p></details>
-      </div>
-      <div class="field">
-        <div class="row"><label for="polyBand">Band height <span class="unit">mm</span><small>Height of one band, which is one row of openings.</small></label><input id="polyBand" type="text" inputmode="decimal" spellcheck="false" data-step="0.1" aria-describedby="polyBand-more"></div>
-        <details id="polyBand-more"><summary>More</summary><p>Lower bands give more open area; the height is stretched slightly so whole bands fill the zone.</p><p class="range"><b>Range</b> 1–4 mm. Example: 2 mm.</p></details>
-      </div>
-    </fieldset>
-    <fieldset>
-      <h2>Closed sections</h2>
-      <div class="field">
-        <div class="row"><label for="polyBottom">Bottom wall <span class="unit">mm</span><small>Solid wall at the bottom, as deep as the wall.</small></label><input id="polyBottom" type="text" inputmode="decimal" spellcheck="false" data-step="0.5" aria-describedby="polyBottom-more"></div>
-        <details id="polyBottom-more"><summary>More</summary><p>For mounting or gluing. With 0 the bands start on the bed.</p><p class="range"><b>Range</b> 0, or 2–20 mm.</p></details>
-      </div>
-      <div class="field">
-        <div class="row"><label for="polyFloor">Floor <span class="unit">mm</span><small>Closed bottom plate. 0 makes an open shape.</small></label><input id="polyFloor" type="text" inputmode="decimal" spellcheck="false" data-step="0.5" aria-describedby="polyFloor-more"></div>
-        <details id="polyFloor-more"><summary>More</summary><p>Sits inside the bottom wall, so it cannot be thicker than the bottom wall.</p><p class="range"><b>Range</b> 0, or 1.2–3 mm.</p></details>
-      </div>
-      <div class="field">
-        <div class="row"><label for="polyTop">Top wall <span class="unit">mm</span><small>Solid wall at the top. 0 ends with a band.</small></label><input id="polyTop" type="text" inputmode="decimal" spellcheck="false" data-step="0.5" aria-describedby="polyTop-more"></div>
-        <details id="polyTop-more"><summary>More</summary><p>For a lid or clamp.</p><p class="range"><b>Range</b> 0, or 2–30 mm.</p></details>
-      </div>
-      <div class="field">
-        <div class="row"><label for="polyInset">Top ring inset <span class="unit">mm</span><small>Makes the top ring slightly narrower than the wall.</small></label><input id="polyInset" type="text" inputmode="decimal" spellcheck="false" data-step="0.05" aria-describedby="polyInset-more"></div>
-        <details id="polyInset-more"><summary>More</summary><p>Lets the wave crests run into the top ring instead of touching its edge.</p><p class="range"><b>Range</b> 0.2–0.5 mm.</p></details>
-      </div>
-    </fieldset>
-    <fieldset>
-      <h2>Mesh</h2>
-      <div class="field">
-        <div class="row"><label for="polyPoints">Points per wave<small>Mesh resolution of each wave.</small></label><input id="polyPoints" type="text" inputmode="decimal" spellcheck="false" data-step="4" aria-describedby="polyPoints-more"></div>
-        <details id="polyPoints-more"><summary>More</summary><p>32 keeps the edges within about 0.01 mm of the true curve.</p><p class="range"><b>Range</b> 16–64.</p></details>
-      </div>
-    </fieldset>
-  </div>
-  <div id="domeFields" class="fields" hidden>
-    <fieldset>
-      <h2>Dome</h2>
-      <div class="field">
-        <div class="row"><label for="domeDiameter">Diameter <span class="unit">mm</span><small>Outside of the dome at the equator (outer wave crests).</small></label><input id="domeDiameter" type="text" inputmode="decimal" spellcheck="false" data-step="1" aria-describedby="domeDiameter-more"></div>
-        <details id="domeDiameter-more"><summary>More</summary><p>The dome is a hemisphere on a plain base ring. It is about half its diameter tall, plus the base ring; the top ends in an opening framed by a rounded polygon.</p><p class="range"><b>Range</b> 40–200 mm. The rules were worked out on a Ø100 dome; check the preview for other sizes.</p></details>
-      </div>
-      <div class="field">
-        <div class="row"><label for="domeBase">Base ring <span class="unit">mm</span><small>Plain ring below the dome, for mounting.</small></label><input id="domeBase" type="text" inputmode="decimal" spellcheck="false" data-step="0.5" aria-describedby="domeBase-more"></div>
-        <details id="domeBase-more"><summary>More</summary><p>A solid ring as deep as the first band, below the equator. With 0 the bands start directly on the bed.</p><p class="range"><b>Range</b> 0–10 mm. Example: 4 mm.</p></details>
-      </div>
-    </fieldset>
-    <fieldset>
-      <h2>Lattice</h2>
-      <div class="field">
-        <div class="row"><label for="domeLine">Line width <span class="unit">mm</span><small>Width of each wavy band, measured across the band.</small></label><input id="domeLine" type="text" inputmode="decimal" spellcheck="false" data-step="0.1" aria-describedby="domeLine-more"></div>
-        <details id="domeLine-more"><summary>More</summary><p>Use a whole multiple of your extrusion width (1.2 mm = 2 × 0.6 or 3 × 0.4). Towards the top the lines get wider together with the waves (see Max deepening).</p><p class="range"><b>Range</b> 0.8–2.4 mm. Example: 1.2 mm.</p></details>
-      </div>
-      <div class="field">
-        <div class="row"><label for="domeGap">Max gap <span class="unit">mm</span><small>Widest opening between two neighbouring bands.</small></label><input id="domeGap" type="text" inputmode="decimal" spellcheck="false" data-step="0.1" aria-describedby="domeGap-more"></div>
-        <details id="domeGap-more"><summary>More</summary><p>Larger gaps let more air or sound through; to hold back particles keep it below the smallest one. A larger gap also makes the wall deeper.</p><p class="range"><b>Range</b> 1–4 mm. Example: 3 mm.</p></details>
-      </div>
-      <div class="field">
-        <div class="row"><label for="domeWavesPerCm">Waves per cm<small>Target wave density along each band.</small></label><input id="domeWavesPerCm" type="text" inputmode="decimal" spellcheck="false" data-step="0.01" aria-describedby="domeWavesPerCm-more"></div>
-        <details id="domeWavesPerCm-more"><summary>More</summary><p>Each band takes the whole wave count closest to this density for its circumference, so the count drops one at a time towards the top, with no flat transition rings. Where two neighbouring bands have different counts their waves line up at one spot; those spots are spread round the dome by the golden angle (137.5°). The count is lowered further where deep waves would fold.</p><p class="range"><b>Range</b> 0.4–1.0. Example: 0.6. Tube tests in PETG: rings broke at the crossing points below 0.59.</p></details>
-      </div>
-      <div class="field">
-        <div class="row"><label for="domeBand">Band pitch <span class="unit">mm</span><small>Height of one band, measured along the curved surface.</small></label><input id="domeBand" type="text" inputmode="decimal" spellcheck="false" data-step="0.1" aria-describedby="domeBand-more"></div>
-        <details id="domeBand-more"><summary>More</summary><p>Measured along the surface, so bands near the flat top are lower in height and the pattern looks even all the way up.</p><p class="range"><b>Range</b> 1.5–3 mm. Example: 2 mm.</p></details>
-      </div>
-      <div class="field">
-        <div class="row"><label for="domeMaxDeepen">Max deepening <span class="unit">×</span><small>How much deeper waves and lines may get towards the top.</small></label><input id="domeMaxDeepen" type="text" inputmode="decimal" spellcheck="false" data-step="0.05" aria-describedby="domeMaxDeepen-more"></div>
-        <details id="domeMaxDeepen-more"><summary>More</summary><p>On the tilted upper wall, waves and lines would look flatter. They are deepened by 1 / cos(latitude) to stay equally deep across the wall, up to this factor. Higher values give deeper waves near the top but a wider wall, so the lattice ends lower.</p><p class="range"><b>Range</b> 1–2. 1 = no deepening. Example: 1.5.</p></details>
-      </div>
-    </fieldset>
-    <fieldset>
-      <h2>Top</h2>
-      <div class="field">
-        <div class="row"><label for="domeStop">Lattice stop <span class="unit">mm</span><small>Diameter where the lattice ends and the upright top layers start.</small></label><input id="domeStop" type="text" inputmode="decimal" spellcheck="false" data-step="1" aria-describedby="domeStop-more"></div>
-        <details id="domeStop-more"><summary>More</summary><p>The lattice ends where its inner edge would pass this diameter. Above it, upright layers step inward like stairs under the dome curve: their waves reach in only far enough to carry the next layer, the second-to-last layer reaches out over the one below, and the last layer is a rounded polygon.</p><p class="range"><b>Range</b> About a third of the diameter. Example: 32 mm on Ø100.</p></details>
-      </div>
-      <div class="field">
-        <div class="row"><label for="domeHole">Top opening <span class="unit">mm</span><small>Smallest opening the top layers are planned around.</small></label><input id="domeHole" type="text" inputmode="decimal" spellcheck="false" data-step="0.5" aria-describedby="domeHole-more"></div>
-        <details id="domeHole-more"><summary>More</summary><p>Upright layers are added until the next one would be smaller than this opening. The final polygon&#x27;s opening follows from the layer below and is shown in the result.</p><p class="range"><b>Range</b> 8–20 mm. Example: 12 mm.</p></details>
-      </div>
-      <div class="field">
-        <div class="row"><label for="domeTopHeight">Top layer height <span class="unit">× pitch</span><small>Height of the upright top layers, as a fraction of the band pitch.</small></label><input id="domeTopHeight" type="text" inputmode="decimal" spellcheck="false" data-step="0.05" aria-describedby="domeTopHeight-more"></div>
-        <details id="domeTopHeight-more"><summary>More</summary><p>Lower top layers make a flatter, lighter top.</p><p class="range"><b>Range</b> 0.5–1. Example: 0.67 (two thirds).</p></details>
-      </div>
-      <div class="field">
-        <div class="row"><label for="domeRounding">Polygon rounding <span class="unit">mm</span><small>Corner radius of the polygon around the top opening.</small></label><input id="domeRounding" type="text" inputmode="decimal" spellcheck="false" data-step="0.5" aria-describedby="domeRounding-more"></div>
-        <details id="domeRounding-more"><summary>More</summary><p>The polygon has as many sides as the layer below has waves. Its corners sit on that layer&#x27;s inner bends and its straight sides bridge between them.</p><p class="range"><b>Range</b> 0–4 mm. Example: 2.5 mm.</p></details>
-      </div>
-    </fieldset>
-    <fieldset>
-      <h2>Support near the top</h2>
-      <div class="field">
-        <div class="row"><label for="domeDeepenFrom">Deeper inner waves from layer<small>First layer (counted from the top) whose inner waves reach further in.</small></label><input id="domeDeepenFrom" type="text" inputmode="decimal" spellcheck="false" data-step="1" aria-describedby="domeDeepenFrom-more"></div>
-        <details id="domeDeepenFrom-more"><summary>More</summary><p>Layers are counted from the top: 1 is the polygon, 2 the layer below it, and so on. From this layer up to the &#x27;to&#x27; layer, the inner wave points reach further in, step by step, so each layer carries the next one, which steps inward. The outer points stay on the dome surface.</p><p class="range"><b>Range</b> 4–10. Example: 7.</p></details>
-      </div>
-      <div class="field">
-        <div class="row"><label for="domeDeepenTo">… to layer<small>Last layer with deeper inner waves.</small></label><input id="domeDeepenTo" type="text" inputmode="decimal" spellcheck="false" data-step="1" aria-describedby="domeDeepenTo-more"></div>
-        <details id="domeDeepenTo-more"><summary>More</summary><p>Must be at or above the &#x27;from&#x27; layer (a smaller number).</p><p class="range"><b>Range</b> 2–5. Example: 3.</p></details>
-      </div>
-      <div class="field">
-        <div class="row"><label for="domeDeepenMax">Extra inner reach <span class="unit">mm</span><small>How much further in the inner waves reach at the &#x27;to&#x27; layer.</small></label><input id="domeDeepenMax" type="text" inputmode="decimal" spellcheck="false" data-step="0.5" aria-describedby="domeDeepenMax-more"></div>
-        <details id="domeDeepenMax-more"><summary>More</summary><p>The layers in between get equal steps of it. Deeper waves fold sooner, so their wave counts may drop.</p><p class="range"><b>Range</b> 0–8 mm. Example: 6 mm.</p></details>
-      </div>
-    </fieldset>
-    <fieldset>
-      <h2>Mesh</h2>
-      <div class="field">
-        <div class="row"><label for="domePoints">Points per wave<small>Mesh resolution of each wave.</small></label><input id="domePoints" type="text" inputmode="decimal" spellcheck="false" data-step="4" aria-describedby="domePoints-more"></div>
-        <details id="domePoints-more"><summary>More</summary><p>As for tubes: 32 keeps the edges within about 0.01 mm of the true curve.</p><p class="range"><b>Range</b> 16–64.</p></details>
-      </div>
-    </fieldset>
-  </div>
   </form>
 
   <section class="main">
@@ -335,7 +183,7 @@ button:disabled { opacity: 0.5; cursor: default }
         <button type="button" class="primary" id="save" disabled>Download STL</button>
         <span class="hint" id="savehint"></span>
       </div>
-      <p class="explain" id="explain">Each band's centreline is r(θ) = r<sub>c</sub> + A·sin(Nθ + kπ). The gap between neighbouring bands is at most 2A − line width. The wave count per turn N is rounded from waves per cm, so the loop closes. Bridges are the stretches of a band between two contact points; contact is the area where consecutive bands overlap, which is where the wall breaks first. Print upright, floor down, no supports, perimeters only.</p>
+      <p class="explain">Each band's centreline is r(θ) = r<sub>c</sub> + A·sin(Nθ + kπ). The gap between neighbouring bands is at most 2A − line width. The wave count per turn N is rounded from waves per cm, so the loop closes. Bridges are the stretches of a band between two contact points; contact is the area where consecutive bands overlap, which is where the wall breaks first. Print upright, floor down, no supports, perimeters only.</p>
     </div>
   </section>
 </div>
@@ -1622,360 +1470,7 @@ function toSTL(tube) {
   return buf;
 }
 
-// ===========================================================================
-// Dome: a hemispherical wave-lattice dome, open at the top with a polygon rim.
-// Implements the rules R1–R15 of DOME_RULES.md (wave-dome-prototype).
-// ===========================================================================
-
-const DOME_DEFAULTS = {
-  domeDiameter: 100,     // outer diameter (outer wave crests)
-  domeBase: 4,           // plain ring below the equator
-  domeLine: 1.2,         // band line width
-  domeGap: 3.0,          // widest opening between bands
-  domeWavesPerCm: 0.6,   // wave density target along the band
-  domeBand: 2.0,         // band pitch along the dome surface
-  domeMaxDeepen: 1.5,    // waves and lines up to this much deeper towards the top
-  domeStop: 32,          // lattice ends where its inner edge would pass this diameter
-  domeTopHeight: 0.67,   // top layers' height as a fraction of the band pitch
-  domeHole: 12,          // smallest opening the top layers are planned around
-  domeDeepenFrom: 7,     // inner waves reach further in from this layer (counted from the top) …
-  domeDeepenTo: 3,       // … up to this layer
-  domeDeepenMax: 6,      // extra inward reach (radius) at domeDeepenTo
-  domeRounding: 2.5,     // corner rounding of the top polygon
-  domePoints: 32,        // mesh points per wave
-};
-
-const DOME_LABELS = {
-  domeDiameter: "Diameter", domeBase: "Base ring", domeLine: "Line width", domeGap: "Max gap",
-  domeWavesPerCm: "Waves per cm", domeBand: "Band pitch", domeMaxDeepen: "Max deepening",
-  domeStop: "Lattice stop", domeTopHeight: "Top layer height", domeHole: "Top opening",
-  domeDeepenFrom: "Deeper inner waves from layer", domeDeepenTo: "… to layer", domeDeepenMax: "Extra inner reach",
-  domeRounding: "Polygon rounding", domePoints: "Points per wave",
-};
-
-function checkDome(p) {
-  const errs = [], L = DOME_LABELS;
-  for (const k of ["domeDiameter", "domeLine", "domeGap", "domeWavesPerCm", "domeBand", "domeMaxDeepen", "domeStop", "domeTopHeight", "domeHole", "domePoints"])
-    if (!(p[k] > 0)) errs.push(`${L[k]}: enter a number above 0`);
-  for (const k of ["domeBase", "domeDeepenMax", "domeRounding"]) if (!(p[k] >= 0)) errs.push(`${L[k]}: enter 0 or more`);
-  for (const k of ["domeDeepenFrom", "domeDeepenTo"]) if (!(p[k] >= 1) || !Number.isInteger(p[k])) errs.push(`${L[k]}: enter a whole number, 1 or more`);
-  if (errs.length) return errs;
-  const depth = p.domeGap + 2 * p.domeLine;
-  if (p.domeMaxDeepen < 1) errs.push("Max deepening: use 1 or more (1 = no deepening)");
-  if (p.domeTopHeight > 1) errs.push("Top layer height: use a fraction of the band pitch, at most 1");
-  if (p.domeDeepenTo > p.domeDeepenFrom) errs.push("Deeper inner waves: the 'to' layer must be at or above the 'from' layer (a smaller number)");
-  if (p.domeStop >= p.domeDiameter - 2 * depth * p.domeMaxDeepen) errs.push("Lattice stop: must be well inside the dome (smaller than the diameter minus twice the deepened wall depth)");
-  if (p.domeHole >= p.domeStop) errs.push("Top opening: must be smaller than the lattice stop");
-  if (p.domePoints < 8) errs.push("Points per wave: use at least 8");
-  return errs;
-}
-
-function buildDome(wasm, p) {
-  const { Manifold, Mesh, CrossSection } = wasm;
-  const errs = checkDome(p);
-  if (errs.length) throw new Error(errs.join("; "));
-  const Rs = p.domeDiameter / 2, w = p.domeLine, hw = w / 2, A0 = (p.domeGap + w) / 2, b = p.domeBand;
-  const R = (z) => z <= 0 ? Rs : Math.sqrt(Math.max(0, Rs * Rs - z * z));
-  const lat = (z) => Math.asin(Math.min(1, Math.max(0, z) / Rs));
-  const deepen = (z) => Math.min(p.domeMaxDeepen, 1 / Math.cos(lat(z)));          // R1
-  const amp = (z) => A0 * deepen(z), hwz = (z) => hw * deepen(z);
-  const rcOf = (z) => R(z) - hwz(z) - amp(z);                                       // R2
-  const innerEdge = (z) => rcOf(z) - amp(z) - hwz(z);
-  const stepAt = (z) => Math.max(0.25, b * Math.cos(lat(z)));                       // R3
-  const wavesFor = (rc, A, h) => {                                                  // R5
-    let N = Math.max(3, Math.round(p.domeWavesPerCm * TAU * rc / 10));
-    while (N > 3) { const lam = TAU * rc / N; if (lam * lam / (4 * Math.PI ** 2 * A) > 1.5 * h) break; N--; }
-    return N;
-  };
-  const trash = [];
-  const band = (z0, z1, N, phase, f, rho = 0) => {                                  // R4
-    const m = Math.max(64, N * Math.round(p.domePoints)), V = [], T = [];
-    const loop = (z) => {
-      const rc = f.rc(z), A = f.amp(z), h = f.hw(z), base = V.length / 3;
-      for (let k = 0; k < m; k++) {
-        const th = TAU * k / m, a = N * (th - rho) + phase, r = rc + A * Math.sin(a), dr = A * N * Math.cos(a);
-        const tx = dr * Math.cos(th) - r * Math.sin(th), ty = dr * Math.sin(th) + r * Math.cos(th), t = Math.hypot(tx, ty);
-        const nx = ty / t, ny = -tx / t, x = r * Math.cos(th), y = r * Math.sin(th);
-        V.push(x + h * nx, y + h * ny, z, x - h * nx, y - h * ny, z);
-      }
-      return base;
-    };
-    const bo = loop(z0), to = loop(z1);
-    const O = (s, k) => s + 2 * (k % m), I = (s, k) => s + 2 * (k % m) + 1;
-    for (let k = 0; k < m; k++) {
-      const k1 = k + 1;
-      T.push(O(bo,k), O(bo,k1), O(to,k1),  O(bo,k), O(to,k1), O(to,k));
-      T.push(I(bo,k), I(to,k1), I(bo,k1),  I(bo,k), I(to,k), I(to,k1));
-      T.push(O(bo,k), I(bo,k), I(bo,k1),   O(bo,k), I(bo,k1), O(bo,k1));
-      T.push(O(to,k), O(to,k1), I(to,k1),  O(to,k), I(to,k1), I(to,k));
-    }
-    const man = new Manifold(new Mesh({ numProp: 3, vertProperties: new Float32Array(V), triVerts: new Uint32Array(T) }));
-    if (man.status() !== "NoError" || man.volume() < 0) throw new Error(`Band at height ${z0.toFixed(1)} mm could not be built (${man.status()}): try fewer waves per cm or less deepening`);
-    return man;
-  };
-
-  // plan: lattice bands (R7), then the top layers (R8) — both depend only on the profile
-  const plan = [];
-  { let zz = 0; while (true) { const z1 = zz + stepAt(zz + stepAt(zz) / 2); if (innerEdge(z1) < p.domeStop / 2) break; plan.push([zz, z1]); zz = z1; } }
-  if (plan.length < 2) throw new Error("Lattice stop: too large — the lattice would hold fewer than two bands");
-  const zTop0 = plan.at(-1)[1], holeR = p.domeHole / 2, INSET = 0.3, support = 1.5 * w, hwTop = hw * p.domeMaxDeepen;
-  const topPlan = [];                                     // {last, penultimate, outerPlanned}
-  { let zl = zTop0;
-    for (let i = 0; i < 9; i++) {
-      const z1 = zl + b, nextOuter = R(z1 + b);
-      const last = nextOuter < holeR + 2 * w || i === 8;
-      topPlan.push({ last, penultimate: !last && R(z1 + 2 * b) < holeR + 2 * w, z1 });
-      if (last) break; zl = z1;
-    } }
-  const nTop = topPlan.length;
-  const extraFor = (fromTop) => (fromTop > p.domeDeepenFrom || fromTop < p.domeDeepenTo) ? 0
-    : p.domeDeepenMax * (p.domeDeepenFrom - fromTop + 1) / (p.domeDeepenFrom - p.domeDeepenTo + 1);   // R12
-
-  // overlap spreading (R6)
-  const GOLDEN = Math.PI * (3 - Math.sqrt(5));
-  let rho = 0, prevN = null, prevPhase = 0, changes = 0;
-  const rotationFor = (N, phase) => {
-    if (prevN !== null && N !== prevN) { changes++; rho = (prevN * rho - prevPhase + phase - (prevN - N) * changes * GOLDEN) / N; }
-    prevN = N; prevPhase = phase; return rho;
-  };
-
-  const pieces = [], counts = [];
-  let maxBridge = 0;
-  if (p.domeBase > 0)                                                               // R13
-    pieces.push(band(-p.domeBase, 0, 3, 0, { rc: () => rcOf(0), amp: () => 0, hw: () => A0 + hw - INSET }));
-  plan.forEach(([z0, z1], k) => {
-    const e = extraFor(nTop + plan.length - k);
-    const f = e === 0 ? { rc: rcOf, amp, hw: hwz } : { rc: (zz) => rcOf(zz) - e / 2, amp: (zz) => amp(zz) + e / 2, hw: hwz };
-    const N = wavesFor(f.rc(z0), f.amp(z1), hwz(z1)), ph = Math.PI * (k % 2);
-    pieces.push(band(z0, z1, N, ph, f, rotationFor(N, ph)));
-    counts.push(N); maxBridge = Math.max(maxBridge, TAU * f.rc(z0) / N / 2);
-  });
-
-  // top layers (R8–R11)
-  const top = [];
-  let prevOuter = R(zTop0), lastWavy = null, zBuilt = zTop0;
-  const hTop = b * p.domeTopHeight;
-  for (let i = 0; i < nTop; i++) {
-    const { last, penultimate, z1 } = topPlan[i];
-    const zb0 = Math.fround(zTop0 + i * hTop), zb1 = Math.fround(zTop0 + (i + 1) * hTop);
-    if (last) {
-      if (lastWavy) {                       // R11: rounded polygon on the inner bends of the layer below
-        const n = lastWavy.N, interior = Math.PI * (n - 2) / n;
-        const theta0 = lastWavy.rho + (-Math.PI / 2 - lastWavy.phase) / lastWavy.N;
-        const tip = lastWavy.innerCrest + 0.1, rr = p.domeRounding;
-        const Rv = tip + rr * (1 / Math.sin(interior / 2) - 1), verts = [];
-        for (let j = 0; j < n; j++) { const t = theta0 + TAU * j / n; verts.push([Rv * Math.cos(t), Rv * Math.sin(t)]); }
-        const poly = new CrossSection([verts]); trash.push(poly);
-        let outline = poly;
-        if (rr > 0) { const a = poly.offset(-rr, "Round", 2, 64); trash.push(a); outline = a.offset(rr, "Round", 2, 64); trash.push(outline); }
-        const o1 = outline.offset(hwTop, "Round", 2, 64), o2 = outline.offset(-hwTop, "Round", 2, 64), d = o1.subtract(o2);
-        const strip = d.simplify(1e-3); trash.push(o1, o2, d, strip);
-        pieces.push(strip.extrude(zb1 - zb0).translate([0, 0, zb0]));
-        top.push({ kind: "polygon", sides: n, opening: 2 * (Rv * Math.cos(Math.PI / n) - hwTop), across: 2 * (tip + hwTop) });
-      } else {                              // no wavy top layer fits: a plain ring
-        const outer = R(z1), f = { amp: () => 0, rc: () => (outer + holeR) / 2, hw: () => (outer - holeR) / 2 };
-        pieces.push(band(zb0, zb1, 3, 0, f));
-        top.push({ kind: "ring", opening: 2 * holeR });
-      }
-      zBuilt = zb1; break;
-    }
-    const nextOuter = R(z1 + b);
-    const outer = penultimate ? prevOuter - INSET : R(z1);                          // R10
-    const inner = Math.max(holeR, nextOuter - support - extraFor(nTop - i));        // R9
-    const A = Math.max(0.3, (outer - inner) / 2 - hwTop), rc = (outer + inner) / 2;
-    const N = wavesFor(rc, A, hwTop), ph = Math.PI * ((plan.length + i) % 2);
-    pieces.push(band(zb0, zb1, N, ph, { amp: () => A, rc: () => rc, hw: () => hwTop }, rotationFor(N, ph)));
-    lastWavy = { N, phase: ph, rho, innerCrest: inner + hwTop };
-    top.push({ kind: "waves", N, outerD: 2 * outer, innerD: 2 * inner });
-    prevOuter = outer; zBuilt = zb1;
-  }
-
-  const union = Manifold.union(pieces);
-  for (const m of pieces) m.delete();
-  for (const o of trash) o.delete();
-  const tube = union.translate([0, 0, p.domeBase]); union.delete();
-  const runs = []; for (const n of counts) { if (runs.length && runs.at(-1)[0] === n) runs.at(-1)[1]++; else runs.push([n, 1]); }
-  const parts = tube.decompose(); const bodies = parts.length; for (const m of parts) m.delete();
-  return { tube, stats: {
-    shape: "dome", bands: counts.length, waveRuns: runs, changes, wavesMax: Math.max(...counts), wavesMin: Math.min(...counts),
-    top, height: zBuilt + p.domeBase, latitude45: Rs * Math.SQRT1_2 + p.domeBase,
-    bridgeSpanMax: maxBridge, volume: tube.volume(), triangles: tube.numTri(), genus: tube.genus(), status: tube.status(), bodies,
-  } };
-}
-
-// ===========================================================================
-// Polygon walls: a tube whose cross-section is a regular polygon with rounded
-// corners (4 sides = square walls). The wave runs along the outline: the band
-// centreline is the rounded polygon, displaced along its normal by A·sin(2πNs/L).
-// ===========================================================================
-
-const POLY_DEFAULTS = {
-  polySides: 4,          // 3–12; 4 = square
-  polyWidth: 90,         // across flats, at the outer wave crests
-  polyCorner: 12,        // outer corner radius (at the outer crests)
-  polyHeight: 100,
-  polyLine: 1.2,
-  polyGap: 2.0,
-  polyWavesPerCm: 0.75,
-  polyBand: 2.0,
-  polyBottom: 4,         // solid wall at the bottom
-  polyFloor: 2,          // closed floor (0 = open)
-  polyTop: 4,            // solid wall at the top
-  polyInset: 0.3,        // top ring inset
-  polyPoints: 32,
-};
-
-const POLY_LABELS = {
-  polySides: "Sides", polyWidth: "Width across flats", polyCorner: "Corner radius", polyHeight: "Height",
-  polyLine: "Line width", polyGap: "Max gap", polyWavesPerCm: "Waves per cm", polyBand: "Band height",
-  polyBottom: "Bottom wall", polyFloor: "Floor", polyTop: "Top wall", polyInset: "Top ring inset", polyPoints: "Points per wave",
-};
-
-// Rounded regular polygon with the given apothem and corner radius, flat side facing +x.
-// Returns { L, at(s) -> [x, y, nx, ny] } walking counter-clockwise by arc length s.
-function roundedPolygonPath(n, apothem, r) {
-  const a0 = apothem - r, half = a0 * Math.tan(Math.PI / n), arc = r * TAU / n, per = 2 * half + arc;
-  const L = n * per;
-  const at = (s) => {
-    s = ((s % L) + L) % L;
-    const j = Math.min(n - 1, Math.floor(s / per)), u = s - j * per, al = TAU * j / n;
-    if (u < 2 * half) {                     // straight part of side j
-      const t = u - half, ux = Math.cos(al), uy = Math.sin(al);
-      return [apothem * ux - t * uy, apothem * uy + t * ux, ux, uy];
-    }
-    const phi = al + (u - 2 * half) / Math.max(r, 1e-9);   // corner arc after side j
-    const vr = a0 / Math.cos(Math.PI / n), va = al + Math.PI / n;
-    const cx = vr * Math.cos(va), cy = vr * Math.sin(va);
-    return [cx + r * Math.cos(phi), cy + r * Math.sin(phi), Math.cos(phi), Math.sin(phi)];
-  };
-  return { L, at };
-}
-
-// Region inside a rounded regular polygon (apothem, corner radius r ≥ 0), as a CrossSection.
-function roundedPolygonRegion(CrossSection, n, apothem, r, trash) {
-  const a0 = apothem - Math.max(0, r), vr = a0 / Math.cos(Math.PI / n), pts = [];
-  for (let j = 0; j < n; j++) { const t = TAU * j / n + Math.PI / n; pts.push([vr * Math.cos(t), vr * Math.sin(t)]); }
-  const sharp = new CrossSection([pts]); trash.push(sharp);
-  if (r <= 0) return sharp;
-  const round = sharp.offset(r, "Round", 2, 128); trash.push(round);
-  return round;
-}
-
-function polySpec(p) {
-  const A = (p.polyGap + p.polyLine) / 2, hw = p.polyLine / 2, reach = A + hw;
-  const apothem = p.polyWidth / 2 - reach, r = p.polyCorner - reach;       // centreline
-  const path = roundedPolygonPath(Math.round(p.polySides), apothem, r);
-  const N = Math.max(3, Math.round(p.polyWavesPerCm * path.L / 10));
-  return { A, hw, reach, apothem, r, path, N, n: Math.round(p.polySides) };
-}
-
-// Outer and inner strip edges of one polygon band (phase 0 or π).
-function polyStripEdges(sp, phase, m) {
-  const Q = [];
-  for (let k = 0; k < m; k++) {
-    const s = sp.path.L * k / m, [x, y, nx, ny] = sp.path.at(s);
-    const d = sp.A * Math.sin(TAU * sp.N * k / m + phase);
-    Q.push([x + d * nx, y + d * ny]);
-  }
-  const outer = [], inner = [];
-  let folds = 0;
-  for (let k = 0; k < m; k++) {
-    const a = Q[(k + m - 1) % m], b = Q[(k + 1) % m], tx = b[0] - a[0], ty = b[1] - a[1], t = Math.hypot(tx, ty);
-    const nx = ty / t, ny = -tx / t;
-    outer.push([Q[k][0] + sp.hw * nx, Q[k][1] + sp.hw * ny]);
-    inner.push([Q[k][0] - sp.hw * nx, Q[k][1] - sp.hw * ny]);
-  }
-  for (let k = 0; k < m; k++) {          // a fold makes an edge run backwards
-    const k1 = (k + 1) % m;
-    const qx = Q[k1][0] - Q[k][0], qy = Q[k1][1] - Q[k][1];
-    for (const e of [outer, inner]) if ((e[k1][0] - e[k][0]) * qx + (e[k1][1] - e[k][1]) * qy <= 0) folds++;
-  }
-  return { outer, inner, folds };
-}
-
-function checkPoly(p) {
-  const errs = [], L = POLY_LABELS;
-  for (const k of ["polyWidth", "polyHeight", "polyLine", "polyGap", "polyWavesPerCm", "polyBand", "polyPoints"])
-    if (!(p[k] > 0)) errs.push(`${L[k]}: enter a number above 0`);
-  for (const k of ["polyCorner", "polyBottom", "polyFloor", "polyTop", "polyInset"]) if (!(p[k] >= 0)) errs.push(`${L[k]}: enter 0 or more`);
-  if (!(Number.isInteger(p.polySides) && p.polySides >= 3 && p.polySides <= 12)) errs.push("Sides: enter a whole number from 3 to 12");
-  if (errs.length) return errs;
-  const reach = (p.polyGap + p.polyLine) / 2 + p.polyLine / 2;
-  const minCorner = 2 * reach + p.polyLine / 2;
-  if (p.polyCorner < minCorner) errs.push(`Corner radius: at least ${minCorner.toFixed(1)} mm for this gap and line width, or the band folds at the corners`);
-  if (p.polyCorner >= p.polyWidth / 2) errs.push("Corner radius: must be less than half the width (use a round tube for a circle)");
-  if (p.polyFloor > p.polyBottom) errs.push("Floor: must not be thicker than the bottom wall");
-  if (p.polyTop > 0 && 2 * p.polyInset >= 2 * reach) errs.push("Top ring inset: too large for the wall depth");
-  if (p.polyHeight - p.polyBottom - p.polyTop < 2 * p.polyBand) errs.push("Height: the perforated zone (height − bottom wall − top wall) must hold at least two bands");
-  if (p.polyPoints < 8) errs.push("Points per wave: use at least 8");
-  return errs;
-}
-
-function buildPoly(wasm, p) {
-  const { Manifold, CrossSection } = wasm;
-  const errs = checkPoly(p);
-  if (errs.length) throw new Error(errs.join("; "));
-  const sp = polySpec(p), trash = [], keep = (o) => (trash.push(o), o);
-  const m = sp.N * Math.round(p.polyPoints);
-  const e0 = polyStripEdges(sp, 0, m), e1 = polyStripEdges(sp, Math.PI, m);
-  if (e0.folds || e1.folds)
-    throw new Error("Corner radius or waves per cm: the band folds over itself at the corners. Use a larger corner radius or fewer waves per cm");
-  const S0 = keep(new CrossSection([e0.outer, e0.inner], "EvenOdd")), S1 = keep(new CrossSection([e1.outer, e1.inner], "EvenOdd"));
-  const env = (grow, shrinkInset = 0) => roundedPolygonRegion(CrossSection, sp.n, sp.apothem + grow - shrinkInset, sp.r + grow - shrinkInset, trash);
-
-  const z0 = p.polyBottom, z1 = p.polyHeight - p.polyTop;
-  const count = Math.max(2, Math.round((z1 - z0) / p.polyBand)), h = (z1 - z0) / count;
-  const pieces = [];
-  // Bottom wall: a ring 0.05 mm wider than the crests on each side, so the crests lie inside it
-  // instead of touching its edge. The floor fills exactly the ring's hole (the same outline),
-  // so the two touch along identical edges instead of overlapping (overlaps leave slivers).
-  const outerB = env(sp.reach + 0.05), innerB = env(-sp.reach - 0.05);
-  if (z0 > 0) {
-    const ring = keep(outerB.subtract(innerB));
-    const floorH = Math.min(p.polyFloor, z0);
-    if (floorH > 0) {
-      const plate = keep(ring.add(innerB));        // inherits the ring's outer edge points
-      pieces.push(plate.extrude(floorH));
-      if (z0 > floorH) pieces.push(ring.extrude(z0 - floorH).translate([0, 0, floorH]));
-    } else pieces.push(ring.extrude(z0));
-  } else if (p.polyFloor > 0) pieces.push(outerB.extrude(p.polyFloor));
-  if (p.polyHeight - z1 > 0) {
-    const topRing = keep(env(sp.reach, p.polyInset).subtract(env(-sp.reach, -p.polyInset)));
-    pieces.push(topRing.extrude(p.polyHeight - z1).translate([0, 0, z1]));
-  }
-  const bands = [S0.extrude(h), S1.extrude(h)];
-  for (let i = 0; i < count; i++) {
-    const z = z0 + i * h, b = bands[i % 2];
-    pieces.push(b.translate([0, 0, z]));
-    if (i === count - 2 && p.polyHeight - z1 > 0) pieces.push(b.translate([0, 0, z + h]));   // doubled band under the top ring
-  }
-  const tube = Manifold.union(pieces);
-  for (const x of [...pieces, ...bands]) x.delete();
-
-  // figures of one band joint
-  const D0 = keep(new CrossSection([e0.outer])), D1 = keep(new CrossSection([e1.outer]));
-  const between = keep(keep(D0.add(D1)).subtract(keep(D0.intersect(D1))));
-  const lenses = keep(keep(between.subtract(S0)).subtract(S1));
-  const contact = keep(S0.intersect(S1));
-  const unsupported = keep(S1.subtract(S0)).decompose().filter((c) => (trash.push(c), c.area() > 1e-3));
-  const diam = (poly) => { let d = 0; for (let i = 0; i < poly.length; i++) for (let j = i + 1; j < poly.length; j++) d = Math.max(d, Math.hypot(poly[i][0] - poly[j][0], poly[i][1] - poly[j][1])); return d; };
-  const spans = unsupported.map((c) => diam(c.toPolygons()[0]));
-  const openInterfaces = p.polyHeight - z1 > 0 ? count - 2 : count - 1;
-  const parts = tube.decompose(); const bodies = parts.length; for (const x of parts) x.delete();
-  const stats = {
-    shape: "polygon", sides: sp.n, wavesPerTurn: sp.N, wavesPerCm: 10 * sp.N / sp.path.L, wavelength: sp.path.L / sp.N,
-    perimeter: sp.path.L, maxGap: 2 * sp.A - p.polyLine, bands: count, bandHeight: h, wallDepth: 2 * sp.reach,
-    innerWidth: p.polyWidth - 4 * sp.reach, bridgeSpanMax: Math.max(...spans),
-    contactPerInterface: contact.area(), contactPatches: contact.decompose().map((c) => (trash.push(c), c)).length,
-    openFraction: (lenses.area() * openInterfaces) / (sp.path.L * (z1 - z0)),
-    minEdgeRadius: Math.min(minRadius(e0.outer), minRadius(e0.inner)),
-    volume: tube.volume(), triangles: tube.numTri(), genus: tube.genus(), status: tube.status(), bodies,
-  };
-  for (const o of trash) o.delete();
-  return { tube, stats };
-}
-
-return {DEFAULTS, spec, LABELS, crestRadius, check, build, toSTL, DOME_DEFAULTS, DOME_LABELS, checkDome, buildDome, POLY_DEFAULTS, POLY_LABELS, checkPoly, buildPoly};
+return {DEFAULTS, spec, LABELS, crestRadius, check, build, toSTL};
 })();
 </script>
 <script>window.__loaded.wavetube = typeof window.WaveTube === "object";</script>
@@ -1998,15 +1493,7 @@ return {DEFAULTS, spec, LABELS, crestRadius, check, build, toSTL, DOME_DEFAULTS,
     return;
   }
   const WT = window.WaveTube;
-  const DEFAULTS_OF = { tube: WT.DEFAULTS, poly: WT.POLY_DEFAULTS, dome: WT.DOME_DEFAULTS };
-  const KEYS_OF = { tube: Object.keys(WT.DEFAULTS), poly: Object.keys(WT.POLY_DEFAULTS), dome: Object.keys(WT.DOME_DEFAULTS) };
-  const POLY = { 3: "triangle", 4: "square", 5: "pentagon", 6: "hexagon", 7: "heptagon", 8: "octagon" };
-  const EXPLAIN = {
-    tube: "",
-    poly: "The band centreline follows a regular polygon with rounded corners and waves along the outline: r = outline + A·sin(2πNs/L), with s the distance along the outline and L its length. N is rounded so each loop closes. Corners must be rounded enough that the inner edge of the band does not fold. Print upright, no supports, perimeters only.",
-    dome: "Bands follow a hemisphere and are spaced along its surface. Each band has the whole wave count nearest the target density, so counts drop one at a time towards the top; the spots where neighbouring counts line up are spread round the dome by the golden angle. Above the lattice, upright layers step inward to a rounded polygon around the top opening. Printability is not checked yet: the upper part needs supports.",
-  };
-  let shape = "tube";
+  const KEYS = Object.keys(WT.DEFAULTS);
   const PETG = 1.27;                       // g/cm³
   const BRIDGE_TESTED = 12.4, BRIDGE_RULE = 10, DENSITY_MIN = 0.59;
   const $ = (id) => document.getElementById(id);
@@ -2018,23 +1505,14 @@ return {DEFAULTS, spec, LABELS, crestRadius, check, build, toSTL, DOME_DEFAULTS,
     const t = String(text).trim().replace(/\s+/g, "").replace(",", ".");
     return /^[-+]?(\d+\.?\d*|\.\d+)$/.test(t) ? Number(t) : NaN;
   }
-  function readKeys(keys, mark) {
+  function readForm() {
     const p = {};
-    for (const k of keys) {
+    for (const k of KEYS) {
       p[k] = parseNum($(k).value);
-      if (mark) $(k).setAttribute("aria-invalid", Number.isFinite(p[k]) ? "false" : "true");
+      $(k).setAttribute("aria-invalid", Number.isFinite(p[k]) ? "false" : "true");
     }
-    if ("pointsPerWave" in p) p.pointsPerWave = Math.round(p.pointsPerWave);
-    if ("domePoints" in p) p.domePoints = Math.round(p.domePoints);
-    if ("polyPoints" in p) p.polyPoints = Math.round(p.polyPoints);
+    p.pointsPerWave = Math.round(p.pointsPerWave);
     return p;
-  }
-  const readForm = () => readKeys(KEYS_OF[shape], true);
-  function setShape(s) {
-    shape = s; $("shape").value = s;
-    $("tubeFields").hidden = s !== "tube"; $("polyFields").hidden = s !== "poly"; $("domeFields").hidden = s !== "dome";
-    if (!EXPLAIN.tube) EXPLAIN.tube = $("explain").innerHTML;
-    $("explain").innerHTML = EXPLAIN[s];
   }
   // Arrow keys step the value; keep the separator the person typed.
   document.querySelectorAll("input[data-step]").forEach((el) => el.addEventListener("keydown", (e) => {
@@ -2048,17 +1526,15 @@ return {DEFAULTS, spec, LABELS, crestRadius, check, build, toSTL, DOME_DEFAULTS,
     el.value = out;
     el.dispatchEvent(new Event("input", { bubbles: true }));
   }));
-  function fillForm(keys, p) { for (const k of keys) if (typeof p[k] === "number") $(k).value = p[k]; }
-  for (const k of Object.keys(KEYS_OF)) fillForm(KEYS_OF[k], DEFAULTS_OF[k]);
-  // Remembered values per shape; the page always opens on Tube.
+  function fillForm(p) { for (const k of KEYS) $(k).value = p[k]; }
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem("waveTube.params") || "null"); } catch (e) { saved = null; }
-  if (saved && saved.shape) { for (const k of Object.keys(KEYS_OF)) if (saved[k]) fillForm(KEYS_OF[k], saved[k]); }
-  else if (saved && KEYS_OF.tube.every((k) => typeof saved[k] === "number")) fillForm(KEYS_OF.tube, saved);
-  setShape("tube");
-  $("shape").addEventListener("change", (e) => { setShape(e.target.value); schedule(); });
-  $("reset").addEventListener("click", () => { fillForm(KEYS_OF[shape], DEFAULTS_OF[shape]); schedule(); });
-  $("params").addEventListener("input", (e) => { if (e.target.id !== "shape") schedule(); });
+  fillForm(WT.DEFAULTS);
+  // remembered values (this format, or the shapes version's {shape, tube} format)
+  const remembered = saved && saved.tube ? saved.tube : saved;
+  if (remembered && KEYS.every((k) => typeof remembered[k] === "number")) fillForm(remembered);
+  $("reset").addEventListener("click", () => { fillForm(WT.DEFAULTS); schedule(); });
+  $("params").addEventListener("input", () => schedule());
   $("params").addEventListener("submit", (e) => e.preventDefault());
 
   // ---- viewer (optional: figures and export work without WebGL) ---------
@@ -2101,7 +1577,7 @@ return {DEFAULTS, spec, LABELS, crestRadius, check, build, toSTL, DOME_DEFAULTS,
     $("cut").disabled = true;
   }
 
-  function show(tube, dims) {
+  function show(tube, p) {
     if (!view) return;
     const m = tube.getMesh(), np = m.numProp, v = m.vertProperties, t = m.triVerts;
     const pos = new Float32Array(t.length * 3);
@@ -2111,13 +1587,13 @@ return {DEFAULTS, spec, LABELS, crestRadius, check, build, toSTL, DOME_DEFAULTS,
     g.computeVertexNormals();
     if (view.mesh) { view.scene.remove(view.mesh); view.mesh.geometry.dispose(); }
     view.mesh = new THREE.Mesh(g, view.material); view.scene.add(view.mesh);
-    const key = `${dims.d}|${dims.h.toFixed(1)}`;
+    const key = `${p.outerDiameter}|${p.height}`;
     if (key !== framedFor) {               // re-frame only when the size changes
       framedFor = key;
-      const cam = view.camera, r = Math.hypot(dims.d / 2, dims.h / 2);
+      const cam = view.camera, r = Math.hypot(p.outerDiameter / 2, p.height / 2);
       const dist = r / Math.sin((cam.fov * Math.PI) / 360) * 1.08;
-      view.controls.target.set(0, dims.h / 2, 0);
-      cam.position.set(dist * 0.62, dims.h / 2 + dist * 0.42, dist * 0.66);
+      view.controls.target.set(0, p.height / 2, 0);
+      cam.position.set(dist * 0.62, p.height / 2 + dist * 0.42, dist * 0.66);
       cam.near = dist / 100; cam.far = dist * 10; cam.updateProjectionMatrix();
     }
   }
@@ -2147,68 +1623,6 @@ return {DEFAULTS, spec, LABELS, crestRadius, check, build, toSTL, DOME_DEFAULTS,
     ];
     $("figs").innerHTML = rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
   }
-  function figsPoly(s, p) {
-    const lines = (n) => { const k = p.polyLine / n; return Math.abs(k - Math.round(k)) < 0.02 ? `${Math.round(k)}` : `${k.toFixed(1)}`; };
-    const rows = [
-      ["Waves per turn", `${s.wavesPerTurn}`],
-      ["Waves per cm", `${fmt(s.wavesPerCm, 2)} <span>(asked ${fmt(p.polyWavesPerCm, 2)})</span>`],
-      ["Wavelength", `${fmt(s.wavelength)} <span>mm</span>`],
-      ["Longest bridge", `${fmt(s.bridgeSpanMax)} <span>mm</span>`],
-      ["Max gap", `${fmt(s.maxGap, 2)} <span>mm</span>`],
-      ["Open area", `${fmt(100 * s.openFraction)} <span>% of zone</span>`],
-      ["Contact per joint", `${fmt(s.contactPerInterface, 0)} <span>mm² · ${s.contactPatches} pts</span>`],
-      ["Bands", `${s.bands} <span>× ${fmt(s.bandHeight, 2)} mm</span>`],
-      ["Wall depth", `${fmt(s.wallDepth)} <span>mm</span>`],
-      ["Inner width", `${fmt(s.innerWidth)} <span>mm</span>`],
-      ["Tightest edge radius", `${fmt(s.minEdgeRadius, 2)} <span>mm</span>`],
-      ["Lines at 0.4 / 0.6", `${lines(0.4)} / ${lines(0.6)}`],
-      ["Volume", `${fmt(s.volume / 1000)} <span>cm³ ≈ ${fmt(s.volume / 1000 * PETG, 0)} g PETG</span>`],
-      ["Triangles", `${s.triangles.toLocaleString("en")}`],
-    ];
-    $("figs").innerHTML = rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
-  }
-  function adviceShared(s, wpcm, line, band) {
-    const n = [];
-    if (s.bridgeSpanMax > BRIDGE_TESTED) n.push(["bad", `Bridges of ${fmt(s.bridgeSpanMax)} mm are longer than any tested (12.4 mm in PETG). Raise waves per cm.`]);
-    else if (s.bridgeSpanMax > BRIDGE_RULE) n.push(["warn", `Bridges of ${fmt(s.bridgeSpanMax)} mm: PETG tests bridged 12.4 mm cleanly, but test-print your material first.`]);
-    if (wpcm < DENSITY_MIN) n.push(["warn", `Below ${DENSITY_MIN} waves per cm, PETG test rings broke at the crossing points. Fine for lightly loaded parts.`]);
-    if (line < 1.2) n.push(["warn", `Lines under 1.2 mm make small crossing points. Expect a weaker wall.`]);
-    if (s.minEdgeRadius < 1.0) n.push(["warn", `The tightest curve is ${fmt(s.minEdgeRadius, 2)} mm. Printers slow down and round off curves this tight.`]);
-    if (band < 1.0) n.push(["warn", "Bands under 1 mm are only a few layers tall. Check the slicer preview."]);
-    if ((s.bodies !== undefined && s.bodies !== 1) || s.status !== "NoError") n.push(["bad", `The model is not one clean solid (${s.status}). Change a value and try again.`]);
-    if (!n.length) n.push(["ok", "Within the tested range: closed solid, bridges and density as printed in PETG."]);
-    return n;
-  }
-  function figsDome(s, p) {
-    const lines = (n) => { const k = p.domeLine / n; return Math.abs(k - Math.round(k)) < 0.02 ? `${Math.round(k)}` : `${k.toFixed(1)}`; };
-    const wavy = s.top.filter((t) => t.kind === "waves").map((t) => t.N);
-    const last = s.top.at(-1);
-    const finish = last.kind === "polygon" ? (POLY[last.sides] || `${last.sides}-gon`) : "round ring";
-    const rows = [
-      ["Height", `${fmt(s.height)} <span>mm</span>`],
-      ["Lattice bands", `${s.bands}`],
-      ["Waves per turn", `${s.wavesMax} → ${s.wavesMin}`],
-      ["Wave-count changes", `${s.changes} <span>spots spread by 137.5°</span>`],
-      ["Top layers", `${wavy.length ? wavy.join(", ") + " waves + " : ""}${finish}`],
-      ["Top opening", `${fmt(last.opening)} <span>mm</span>`],
-      ["Longest bridge", `${fmt(s.bridgeSpanMax)} <span>mm</span>`],
-      ["Supports needed above", `${fmt(s.latitude45, 0)} <span>mm</span>`],
-      ["Lines at 0.4 / 0.6", `${lines(0.4)} / ${lines(0.6)}`],
-      ["Volume", `${fmt(s.volume / 1000)} <span>cm³ ≈ ${fmt(s.volume / 1000 * PETG, 0)} g PETG</span>`],
-      ["Triangles", `${s.triangles.toLocaleString("en")}`],
-    ];
-    $("figs").innerHTML = rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
-  }
-  function adviceDome(s, p) {
-    const n = [];
-    n.push(["warn", `Above about ${fmt(s.latitude45, 0)} mm the wall leans more than 45° and the top layers overhang inward. Print with supports (tree supports work well); this generator does not add them yet.`]);
-    if (s.bridgeSpanMax > BRIDGE_TESTED) n.push(["bad", `Bridges of ${fmt(s.bridgeSpanMax)} mm are longer than any tested (12.4 mm in PETG). Raise waves per cm.`]);
-    else if (s.bridgeSpanMax > BRIDGE_RULE) n.push(["warn", `Bridges of ${fmt(s.bridgeSpanMax)} mm: PETG tests bridged 12.4 mm cleanly, but test-print your material first.`]);
-    if (p.domeWavesPerCm < DENSITY_MIN) n.push(["warn", `Below ${DENSITY_MIN} waves per cm, PETG tube rings broke at the crossing points. Fine for lightly loaded parts.`]);
-    if (Math.abs(p.domeDiameter - 100) > 25) n.push(["warn", "The dome rules were worked out on a Ø100 dome. Other sizes build, but check the top layers in the preview."]);
-    if (s.bodies !== 1 || s.status !== "NoError") n.push(["bad", `The model is not one clean solid (${s.bodies} parts, ${s.status}). Change a value and try again.`]);
-    return n;
-  }
   function notes(list) {
     $("notes").innerHTML = "";
     for (const [cls, text] of list) { const li = document.createElement("li"); li.className = cls; li.textContent = text; $("notes").append(li); }
@@ -2233,20 +1647,17 @@ return {DEFAULTS, spec, LABELS, crestRadius, check, build, toSTL, DOME_DEFAULTS,
   function run() {
     if (!wasm) { pending = true; return; }
     const p = readForm();
-    const dome = shape === "dome", poly = shape === "poly";
-    const errs = dome ? WT.checkDome(p) : poly ? WT.checkPoly(p) : WT.check(p);
+    const errs = WT.check(p);
     if (errs.length) { setStatus("Check the values", "bad"); notes(errs.map((e) => ["bad", e + "."])); $("save").disabled = true; return; }
-    try { localStorage.setItem("waveTube.params", JSON.stringify({ shape, tube: readKeys(KEYS_OF.tube), poly: readKeys(KEYS_OF.poly), dome: readKeys(KEYS_OF.dome) })); } catch (e) { /* storage unavailable */ }
+    try { localStorage.setItem("waveTube.params", JSON.stringify(p)); } catch (e) { /* storage unavailable */ }
     setStatus("Building…", "busy");
     requestAnimationFrame(() => setTimeout(() => {
       const t0 = performance.now();
       try {
-        const { tube, stats } = dome ? WT.buildDome(wasm, p) : poly ? WT.buildPoly(wasm, p) : WT.build(wasm, p);
+        const { tube, stats } = WT.build(wasm, p);
         if (current) current.tube.delete();
-        current = { tube, stats, params: p, shape };
-        if (dome) { show(tube, { d: p.domeDiameter, h: stats.height }); figsDome(stats, p); notes(adviceDome(stats, p)); }
-        else if (poly) { show(tube, { d: p.polyWidth / Math.cos(Math.PI / p.polySides), h: p.polyHeight }); figsPoly(stats, p); notes(adviceShared(stats, p.polyWavesPerCm, p.polyLine, p.polyBand)); }
-        else { show(tube, { d: p.outerDiameter, h: p.height }); figs(stats, p); notes(advice(stats, p)); }
+        current = { tube, stats, params: p };
+        show(tube, p); figs(stats, p); notes(advice(stats, p));
         setStatus(`Built in ${((performance.now() - t0) / 1000).toFixed(1)} s`);
         $("save").disabled = false;
       } catch (e) {
@@ -2287,10 +1698,7 @@ return {DEFAULTS, spec, LABELS, crestRadius, check, build, toSTL, DOME_DEFAULTS,
   $("save").addEventListener("click", async () => {
     if (!current) return;
     const p = current.params;
-    const base = current.shape === "dome"
-      ? `wave_dome_d${p.domeDiameter}_${p.domeWavesPerCm}wpcm`
-      : current.shape === "poly" ? `wave_polygon${p.polySides}_w${p.polyWidth}_h${p.polyHeight}_${p.polyWavesPerCm}wpcm`
-      : `wave_tube_d${p.outerDiameter}_h${p.height}_${p.wavesPerCm}wpcm`;
+    const base = `wave_tube_d${p.outerDiameter}_h${p.height}_${p.wavesPerCm}wpcm`;
     const stl = new Uint8Array(WT.toSTL(current.tube));
     const dl = await downloadsReady;
     try {

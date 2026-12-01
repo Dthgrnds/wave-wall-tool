@@ -18,29 +18,6 @@ and the closed bottom/top sections. The tool reports bridge length, open
 area, contact per band joint and volume, and warns about values outside the
 range tested in PETG prints.
 
-## Polygon walls
-
-Choose **Shape › Polygon walls** for a tube whose cross-section is a regular
-polygon with rounded corners (4 sides makes square walls, up to 12 sides).
-The wave runs along the whole outline, around the corners too, and is
-rounded to a whole number of waves so each loop closes. Corners must be
-rounded enough that the inner edge of the band does not fold; the tool gives
-the minimum corner radius for the chosen gap and line width.
-
-## Domes
-
-Choose **Shape › Dome** to generate a hemispherical wave-lattice dome. The
-bands follow the dome and are spaced along its surface; each band takes the
-whole wave count nearest the target density, so counts drop one at a time
-towards the top without flat transition rings, and the spots where
-neighbouring counts line up are spread round the dome by the golden angle.
-Above the lattice, upright layers step inward to a rounded polygon around the
-top opening, with deeper inner waves for support.
-
-Domes are not checked for printability yet: above about 45° latitude the wall
-leans too far and the top layers overhang inward, so print with supports. The
-dome rules were worked out on a Ø100 mm dome.
-
 ## Also as a SolidCraft plugin
 
 **Wave-Lattice Perforated Tube** builds the same tubes inside
@@ -49,8 +26,7 @@ as one solid, editable body instead of an STL mesh. Download
 `wave-lattice-perforated-tube.zip` from the
 [releases](https://github.com/Dthgrnds/wave-wall-tool/releases) and install
 it under **Preferences › Plugins › Install plugin…**. Source, build steps and
-details: [`solidcraft-plugin/`](solidcraft-plugin/). Besides round tubes it builds polygon walls and walls along
-sketch curves you pick (closed profiles or open curves).
+details: [`solidcraft-plugin/`](solidcraft-plugin/).
 
 ## Why a wave wall? Test results
 

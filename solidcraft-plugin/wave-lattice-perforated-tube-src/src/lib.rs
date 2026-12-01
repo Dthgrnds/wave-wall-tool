@@ -21,8 +21,6 @@
 
 wit_bindgen::generate!({ path: "wit", world: "command-plugin" });
 
-mod walls;
-
 use craft::plugin::commands;
 use craft::plugin::types::{FieldFailure, PluginError};
 use exports::craft::plugin::entry::Guest;
@@ -276,58 +274,9 @@ impl Guest for Plugin {
                 let s = check(&p)?;
                 Ok(build(&p, &s)?.to_string())
             }
-            "polygon" => Ok(polygon(&params)?.to_string()),
-            "along" => Ok(along(&params)?.to_string()),
             _ => Err(invalid("entry", format!("no entry `{entry}`"))),
         }
     }
-}
-
-/// Lattice fields shared by the polygon and along-curve entries.
-fn wall_params(params: &Value, height_default: f64, side: f64) -> Result<walls::WallParams, PluginError> {
-    let p = walls::WallParams {
-        height: num(params, "height", height_default)?, line: num(params, "line_width", 1.2)?, gap: num(params, "max_gap", 2.0)?,
-        waves_per_cm: num(params, "waves_per_cm", 0.75)?, band: num(params, "band_height", 2.0)?,
-        bottom: num(params, "bottom_wall", 4.0)?, floor: num(params, "floor", 0.0)?, top: num(params, "top_wall", 4.0)?,
-        inset: num(params, "top_inset", 0.3)?, side,
-    };
-    for (k, v) in [("height", p.height), ("line_width", p.line), ("max_gap", p.gap), ("waves_per_cm", p.waves_per_cm), ("band_height", p.band)] {
-        if v <= 0.0 { return Err(invalid(k, "must be greater than 0")); }
-    }
-    for (k, v) in [("bottom_wall", p.bottom), ("floor", p.floor), ("top_wall", p.top), ("top_inset", p.inset)] {
-        if v < 0.0 { return Err(invalid(k, "must be 0 or more")); }
-    }
-    if p.floor > p.bottom && p.bottom > 0.0 { return Err(invalid("floor", "must not be thicker than the bottom wall")); }
-    if p.top > 0.0 && 2.0 * p.inset >= p.gap + 2.0 * p.line { return Err(invalid("top_inset", "too large for the wall depth")); }
-    if p.height - p.bottom - p.top < 2.0 * p.band { return Err(invalid("height", "the perforated zone (height − bottom wall − top wall) must hold at least two bands")); }
-    Ok(p)
-}
-
-/// Polygon walls: a regular polygon with rounded corners; width and corner radius at the outer crests.
-fn polygon(params: &Value) -> Result<Value, PluginError> {
-    let sides = num(params, "sides", 4.0)?;
-    if sides.fract() != 0.0 || !(3.0..=12.0).contains(&sides) { return Err(invalid("sides", "a whole number from 3 to 12")); }
-    let width = num(params, "width", 90.0)?;
-    let corner = num(params, "corner_radius", 12.0)?;
-    let p = wall_params(params, 100.0, 1.0)?;
-    let reach = (p.gap + p.line) / 2.0 + p.line / 2.0;
-    let min_corner = 2.0 * reach + p.line / 2.0;
-    if corner < min_corner { return Err(invalid("corner_radius", format!("at least {min_corner:.1} mm for this gap and line width, or the band folds at the corners"))); }
-    if corner >= width / 2.0 { return Err(invalid("corner_radius", "must be less than half the width")); }
-    // the path is the outer face (outer crests): apothem and corner radius as given
-    let path = walls::rounded_polygon(sides as usize, width / 2.0, corner);
-    walls::build_wall(&path, &walls::Frame::xy(), &p, "WavePolygon")
-}
-
-/// A wall along picked sketch curves: a closed profile or connected open curves.
-fn along(params: &Value) -> Result<Value, PluginError> {
-    let side = match params.get("curve_on").and_then(|v| v.as_str()).unwrap_or("outer") {
-        "outer" => 1.0, "centre" => 0.0, "inner" => -1.0,
-        other => return Err(invalid("curve_on", format!("unknown choice `{other}`"))),
-    };
-    let p = wall_params(params, 40.0, side)?;
-    let (path, frame) = walls::path_from_picks(&params["path"])?;
-    walls::build_wall(&path, &frame, &p, "WaveWall")
 }
 
 fn invalid(field: &str, reason: impl ToString) -> PluginError {
