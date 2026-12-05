@@ -1386,22 +1386,28 @@ function build(wasm, p) {
   const S0 = strip(0), S1 = strip(Math.PI);
   const annulus = (ri, ro) => keep(new CrossSection([circle(ro, ringN), circle(ri, ringN)], "EvenOdd"));
 
-  const z0 = p.bottomSolid, z1 = p.height - p.topSolid;
-  const count = Math.max(2, Math.round((z1 - z0) / p.bandHeight));
-  const h = (z1 - z0) / count;
+  // Band heights and positions are snapped to 1/1024 mm, which binary floats
+  // (and float32 STL) hold exactly. Otherwise a stretched band height such as
+  // 1.9907 makes band k's top and band k+1's bottom differ by ~1e-15 mm, the
+  // bands no longer touch exactly and the tube falls apart into shells.
+  const snap = (x) => Math.round(x * 1024) / 1024;
+  const z0 = snap(p.bottomSolid), zTop = p.height - p.topSolid;
+  const count = Math.max(2, Math.round((zTop - z0) / p.bandHeight));
+  const h = snap((zTop - z0) / count);
+  const z1 = z0 + count * h;                // within 0.001 mm of zTop per band
 
   const pieces = [];
   // bottom: floor disk + closed wall up to z0
   if (p.floor > 0) pieces.push(keep(new CrossSection([circle(s.rOut, ringN)])).extrude(p.floor));
   if (z0 > 0) pieces.push(annulus(s.rIn, s.rOut).extrude(z0));
   // top: closed ring, inset so the crests overlap it (none if the top wall is 0)
-  if (p.height - z1 > 0)
+  if (p.topSolid > 0)
     pieces.push(annulus(s.rIn + p.topInset, s.rOut - p.topInset).extrude(p.height - z1).translate([0, 0, z1]));
   const bands = [S0.extrude(h), S1.extrude(h)];
   for (let i = 0; i < count; i++) {
     const z = z0 + i * h, b = bands[i % 2];
     pieces.push(b.translate([0, 0, z]));
-    if (i === count - 2 && p.height - z1 > 0) pieces.push(b.translate([0, 0, z + h]));   // doubled band
+    if (i === count - 2 && p.topSolid > 0) pieces.push(b.translate([0, 0, z + h]));   // doubled band
   }
   const tube = Manifold.union(pieces);
   for (const m of [...pieces, ...bands]) m.delete();
@@ -1417,7 +1423,7 @@ function build(wasm, p) {
   // minus band 0, between two contact patches.
   const unsupported = keep(S1.subtract(S0)).decompose().filter((c) => (trash.push(c), c.area() > 1e-3));
   const spans = unsupported.map((c) => diameter(c.toPolygons()[0]));
-  const openInterfaces = p.height - z1 > 0 ? count - 2 : count - 1;   // a doubled top band closes one
+  const openInterfaces = p.topSolid > 0 ? count - 2 : count - 1;   // a doubled top band closes one
   const lensArea = lenses.area();
   const e0 = stripEdges(s, p.lineWidth, 0, s.N * 200);
 
