@@ -1,0 +1,21 @@
+{
+  "entry": "tube",
+  "params": {
+    "outer_diameter": 51.5,
+    "height": 30,
+    "bottom_wall": 3,
+    "floor": 1.2,
+    "top_wall": 10,
+    "lid_type": "glue",
+    "lid_depth": 8
+  },
+  "expect": {
+    "model": {
+      "body_count": 2,
+      "total": {
+        "volume_mm3": 19629.76
+      }
+    },
+    "tolerance": 0.005
+  }
+}

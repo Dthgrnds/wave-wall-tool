@@ -1,0 +1,20 @@
+{
+  "entry": "lid-fit-test",
+  "params": {
+    "outer_diameter": 51.5,
+    "lid_type": "screw",
+    "lid_depth": 8,
+    "fit_from": 0.2,
+    "fit_to": 0.3,
+    "fit_step": 0.05
+  },
+  "expect": {
+    "model": {
+      "body_count": 4,
+      "total": {
+        "volume_mm3": 26375.54
+      }
+    },
+    "tolerance": 0.005
+  }
+}

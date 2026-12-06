@@ -1,0 +1,20 @@
+{
+  "entry": "calibration-tower",
+  "params": {
+    "outer_diameter": 51.5,
+    "tower_from": 1.0,
+    "tower_to": 0.6,
+    "tower_step": 0.2,
+    "tower_section": 6,
+    "rings": "none"
+  },
+  "expect": {
+    "model": {
+      "body_count": 1,
+      "total": {
+        "volume_mm3": 6470.8
+      }
+    },
+    "tolerance": 0.005
+  }
+}

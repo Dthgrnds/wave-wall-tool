@@ -26,8 +26,10 @@ Requires SolidCraft 0.53 or later.
 
 ## Use
 
-Run **Wave-Lattice Perforated Tube**, set the values and press OK. Each field
-has a short explanation in the dialog.
+The plugin adds three commands to the **Model** tab. Each field has a short
+explanation in its dialog.
+
+### Wave-Lattice Perforated Tube
 
 | Field | Default | What it does |
 |---|---|---|
@@ -41,6 +43,28 @@ has a short explanation in the dialog.
 | Floor | 2 mm | Closed disc at the bottom. 0: an open tube. |
 | Top wall | 25 mm | Solid ring at the top. 0: the tube ends with a band. |
 | Top ring inset | 0.3 mm | Narrows the top ring so the crests run into it. |
+| Lid | none | `screw`, `snap` or `glue`: a lid that plugs into the top wall, as wide as the tube. It is placed beside the tube, plate down, ready to print. |
+| Lid depth | 12 mm | How far the plug reaches into the top wall (at most the top wall). |
+| Plug wall, Lid top | 2.4, 2 mm | Wall of the plug and thickness of the plate. |
+| Fit clearance | 0.25 mm | Gap per side (across the thread flanks for a screw lid). |
+| Thread pitch | 3 mm | Screw lid: a groove 0.3 × pitch deep with 42° flanks is cut into the inside of the top wall; a matching ridge runs around the plug. |
+| Snap bead, Relief slots | 0.6 mm, 8 | Snap lid: a groove inside the top wall, a bead on the plug, and slots so the plug flexes. |
+| Slits in the floor / lid | off | Parallel slits for circulation, with slit width, rib and max length. |
+
+### Lid Fit Test
+
+A short ring of the top wall (with its thread or snap groove) and one lid per
+clearance (**Fit from / to / step**, at most 8), each engraved with its fit on
+the inside of the plate. Print them to find the fit that suits your printer
+before printing the whole tube.
+
+### Wave Calibration Tower
+
+Sections of falling waves per cm (**From**, **To**, **Step**, **Section
+height**), densest at the bottom. **Between sections**: `label` (a ring
+engraved with each section's actual waves per cm), `thin` (a plain thin
+ring) or `none`. The reply lists each section's waves per turn, height range
+and approximate bridge length.
 
 The plugin's reply lists the actual waves per turn and per cm, the number of
 bands, the wall depth and the inner diameter. For guidance on choosing
@@ -48,13 +72,14 @@ values, see the explanations in the browser tool and the test results in
 the [main README](../README.md).
 
 **Build time.** SolidCraft computes the joins, so a full Ø90 × 205 mm tube
-takes about 1.5 minutes; a Ø51.5 × 30 mm test tube about 13 seconds. The
-whole build is one undo step. To change a value, undo and run it again: the
-wave shapes are fixed sketch points, not SolidCraft parameters.
+takes about 1.5 minutes; a Ø51.5 × 30 mm test tube about 13 seconds, with a
+lid about 9 seconds more; a three-section Ø51.5 tower 15–35 seconds. Each
+run is one undo step. To change a value, undo and run it again: the wave
+shapes are fixed sketch points, not SolidCraft parameters.
 
 **Limits.** At most 83 waves per turn (SolidCraft splines take 500 points);
-the dialog refuses values that would fold a band over itself or leave no
-room for two bands.
+the dialog refuses values that would fold a band over itself, leave no room
+for two bands, or leave less than 1.2 mm of top wall behind a lid groove.
 
 ## How it builds
 
@@ -70,8 +95,16 @@ room for two bands.
    than the wall on each side: crests that only touch its edge would make a
    tangent contact the boolean cannot close.
 
+4. Lids: the screw groove and ridge are the thread profile swept along a
+   helix (`solid.coil`), the snap groove and bead and the plug are revolves,
+   slits and relief slots are extruded cuts, the fit is engraved with
+   `sketch.text` and `solid.emboss`. Tower labels are engraved into each
+   label ring before it is joined to its section.
+
 Checked: the default tube, a Ø51.5 test tube and a four-band ring are each
-one closed body; the STL of the default tube is watertight, with no
+one closed body; the lid, fit-test and tower cases are closed bodies within
+0.3–1 % of the browser tool's volumes, with no overhangs over 45° (except the
+0.5 mm-deep undersides of engraved tower digits); the STL of the default tube is watertight, with no
 overhangs over 45°, bridges up to 6.8 mm and line widths of at least
 1.16 mm in every layer.
 

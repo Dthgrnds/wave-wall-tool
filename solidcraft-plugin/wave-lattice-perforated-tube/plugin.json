@@ -1,29 +1,478 @@
 {
   "id": "wave-lattice-perforated-tube",
   "name": "Wave-Lattice Perforated Tube",
-  "version": "0.1.0",
-  "description": "Builds a perforated tube whose wall is stacked wavy bands: every layer prints as closed loops, with one short bridge per gap.",
-  "capabilities": ["commands@0.2"],
+  "version": "0.3.0",
+  "description": "Builds a perforated tube whose wall is stacked wavy bands (every layer prints as closed loops), with optional screw, snap or glue lid, slits, a lid fit test and a calibration tower.",
+  "capabilities": [
+    "commands@0.2"
+  ],
   "runtime": {
     "module": "wave-lattice-perforated-tube.wasm",
-    "commands": ["sketch.create", "sketch.spline.fit_point", "sketch.circle.center", "solid.extrude", "solid.pattern.rectangular", "solid.combine", "solid.cylinder"],
-    "entries": [{
-      "name": "tube",
-      "effect": "edit",
-      "input_schema": {"type": "object", "properties": {
-        "outer_diameter": {"type": "number", "title": "Outer diameter", "default": 90, "minimum": 10, "unit": "mm", "description": "Outside of the tube, at the tips of the outer wave crests."},
-        "height": {"type": "number", "title": "Height", "default": 205, "minimum": 4, "unit": "mm", "description": "Total height, including the closed bottom and top walls."},
-        "line_width": {"type": "number", "title": "Line width", "default": 1.2, "minimum": 0.4, "unit": "mm", "description": "Width of each band. Use a whole multiple of your extrusion width (1.2 mm = 2 × 0.6 or 3 × 0.4). Wider lines make much stronger crossing points."},
-        "max_gap": {"type": "number", "title": "Max gap", "default": 2.0, "minimum": 0.2, "unit": "mm", "description": "Widest opening between two bands. Keep it below the smallest particle the wall must hold back."},
-        "waves_per_cm": {"type": "number", "title": "Waves per cm", "default": 0.75, "minimum": 0.1, "description": "Wave density along the band, rounded to whole waves per turn. More waves: more crossing points (stronger) and shorter bridges. Tested in PETG: 0.6–1.0, 0.75 preferred."},
-        "band_height": {"type": "number", "title": "Band height", "default": 2.0, "minimum": 0.4, "unit": "mm", "description": "Height of one band, i.e. one row of openings. Lower bands give more open area. Stretched so whole bands fill the zone."},
-        "bottom_wall": {"type": "number", "title": "Bottom wall", "default": 8, "minimum": 0, "unit": "mm", "description": "Solid ring at the bottom, as deep as the wall. 0: the bands start on the bed."},
-        "floor": {"type": "number", "title": "Floor", "default": 2, "minimum": 0, "unit": "mm", "description": "Closed bottom disc inside the bottom wall. 0: an open tube."},
-        "top_wall": {"type": "number", "title": "Top wall", "default": 25, "minimum": 0, "unit": "mm", "description": "Solid ring at the top, e.g. for a lid or gasket. 0: the tube ends with a band."},
-        "top_inset": {"type": "number", "title": "Top ring inset", "default": 0.3, "minimum": 0, "unit": "mm", "description": "Makes the top ring this much narrower on each side, so the crests run into it instead of touching its edge."}
-      }},
-      "slots": [{"kind": "ribbon", "name": "Model"}]
-    }],
-    "limits": {"fuel": 2000000000, "memory_mib": 32, "deadline_ms": 5000}
+    "commands": [
+      "sketch.circle.center",
+      "sketch.create",
+      "sketch.line",
+      "sketch.spline.fit_point",
+      "sketch.text",
+      "solid.coil",
+      "solid.combine",
+      "solid.cylinder",
+      "solid.emboss",
+      "solid.extrude",
+      "solid.move",
+      "solid.pattern.rectangular",
+      "solid.revolve"
+    ],
+    "entries": [
+      {
+        "name": "tube",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "outer_diameter": {
+              "type": "number",
+              "title": "Outer diameter",
+              "default": 90,
+              "minimum": 10,
+              "unit": "mm",
+              "description": "Outside of the tube, at the tips of the outer wave crests."
+            },
+            "height": {
+              "type": "number",
+              "title": "Height",
+              "default": 205,
+              "minimum": 4,
+              "unit": "mm",
+              "description": "Total height, including the closed bottom and top walls."
+            },
+            "line_width": {
+              "type": "number",
+              "title": "Line width",
+              "default": 1.2,
+              "minimum": 0.4,
+              "unit": "mm",
+              "description": "Width of each band. Use a whole multiple of your extrusion width (1.2 mm = 2 × 0.6 or 3 × 0.4). Wider lines make much stronger crossing points."
+            },
+            "max_gap": {
+              "type": "number",
+              "title": "Max gap",
+              "default": 2.0,
+              "minimum": 0.2,
+              "unit": "mm",
+              "description": "Widest opening between two bands. Keep it below the smallest particle the wall must hold back."
+            },
+            "waves_per_cm": {
+              "type": "number",
+              "title": "Waves per cm",
+              "default": 0.75,
+              "minimum": 0.1,
+              "description": "Wave density along the band, rounded to whole waves per turn. More waves: more crossing points (stronger) and shorter bridges. Tested in PETG: 0.6–1.0, 0.75 preferred."
+            },
+            "band_height": {
+              "type": "number",
+              "title": "Band height",
+              "default": 2.0,
+              "minimum": 0.4,
+              "unit": "mm",
+              "description": "Height of one band, i.e. one row of openings. Lower bands give more open area. Stretched so whole bands fill the zone."
+            },
+            "bottom_wall": {
+              "type": "number",
+              "title": "Bottom wall",
+              "default": 8,
+              "minimum": 0,
+              "unit": "mm",
+              "description": "Solid ring at the bottom, as deep as the wall. 0: the bands start on the bed."
+            },
+            "floor": {
+              "type": "number",
+              "title": "Floor",
+              "default": 2,
+              "minimum": 0,
+              "unit": "mm",
+              "description": "Closed bottom disc inside the bottom wall. 0: an open tube."
+            },
+            "top_wall": {
+              "type": "number",
+              "title": "Top wall",
+              "default": 25,
+              "minimum": 0,
+              "unit": "mm",
+              "description": "Solid ring at the top, e.g. for a lid or gasket. 0: the tube ends with a band."
+            },
+            "top_inset": {
+              "type": "number",
+              "title": "Top ring inset",
+              "default": 0.3,
+              "minimum": 0,
+              "unit": "mm",
+              "description": "Makes the top ring this much narrower on each side, so the crests run into it instead of touching its edge."
+            },
+            "lid_type": {
+              "type": "string",
+              "title": "Lid",
+              "enum": [
+                "none",
+                "screw",
+                "snap",
+                "glue"
+              ],
+              "default": "none",
+              "description": "A lid that plugs into the top wall, as wide as the tube. screw: a thread groove is cut into the inside of the top wall and a ridge runs around the plug. snap: a groove in the top wall, a bead and relief slots on the plug. glue: a plain plug. The lid is placed beside the tube, plate down, ready to print."
+            },
+            "lid_depth": {
+              "type": "number",
+              "title": "Lid depth",
+              "default": 12,
+              "minimum": 2,
+              "unit": "mm",
+              "description": "How far the plug reaches into the top wall. The top wall must be at least this tall; a screw lid needs at least two turns (2 × pitch)."
+            },
+            "plug_wall": {
+              "type": "number",
+              "title": "Plug wall",
+              "default": 2.4,
+              "minimum": 1.2,
+              "unit": "mm",
+              "description": "Wall of the lid's plug. 2.4 mm = 4 lines at 0.6 mm or 6 at 0.4 mm."
+            },
+            "lid_top": {
+              "type": "number",
+              "title": "Lid top",
+              "default": 2.0,
+              "minimum": 0.6,
+              "unit": "mm",
+              "description": "Thickness of the lid plate."
+            },
+            "fit": {
+              "type": "number",
+              "title": "Fit clearance",
+              "default": 0.25,
+              "minimum": 0.05,
+              "unit": "mm",
+              "description": "Gap per side between plug and top wall (across the thread flanks for a screw lid). Screw 0.25–0.35, snap 0.2–0.3, glue 0.15–0.25. Not sure? Run Lid Fit Test."
+            },
+            "thread_pitch": {
+              "type": "number",
+              "title": "Thread pitch",
+              "default": 3.0,
+              "minimum": 1.5,
+              "unit": "mm",
+              "description": "Screw lid: rise per turn. The thread is 0.3 × pitch deep with flanks 42° from vertical, so it prints without supports."
+            },
+            "snap_bead": {
+              "type": "number",
+              "title": "Snap bead",
+              "default": 0.6,
+              "minimum": 0.1,
+              "unit": "mm",
+              "description": "Snap lid: how far the bead stands out of the plug (45° flanks)."
+            },
+            "relief_slots": {
+              "type": "number",
+              "title": "Relief slots",
+              "default": 8,
+              "minimum": 0,
+              "description": "Snap lid: slots in the plug from its tip, so it flexes. 0: a closed plug."
+            },
+            "floor_slits": {
+              "type": "boolean",
+              "title": "Slits in the floor",
+              "default": false,
+              "description": "Parallel slits through the floor, inside the inner diameter. Needs a floor."
+            },
+            "lid_slits": {
+              "type": "boolean",
+              "title": "Slits in the lid",
+              "default": false,
+              "description": "Parallel slits through the lid plate."
+            },
+            "slit_width": {
+              "type": "number",
+              "title": "Slit width",
+              "default": 2.0,
+              "minimum": 0.4,
+              "unit": "mm",
+              "description": "Keep it below the smallest particle the tube must hold back, like the max gap."
+            },
+            "slit_rib": {
+              "type": "number",
+              "title": "Slit rib",
+              "default": 2.0,
+              "minimum": 0.4,
+              "unit": "mm",
+              "description": "Plastic between slits, and the margin to the wall."
+            },
+            "slit_length": {
+              "type": "number",
+              "title": "Max slit length",
+              "default": 20,
+              "minimum": 2,
+              "unit": "mm",
+              "description": "Longer slits are split by cross ribs."
+            }
+          }
+        },
+        "slots": [
+          {
+            "kind": "ribbon",
+            "name": "Model"
+          }
+        ]
+      },
+      {
+        "name": "lid-fit-test",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "outer_diameter": {
+              "type": "number",
+              "title": "Outer diameter",
+              "default": 90,
+              "minimum": 10,
+              "unit": "mm",
+              "description": "Outside of the tube, at the tips of the outer wave crests."
+            },
+            "line_width": {
+              "type": "number",
+              "title": "Line width",
+              "default": 1.2,
+              "minimum": 0.4,
+              "unit": "mm",
+              "description": "Width of each band. Use a whole multiple of your extrusion width (1.2 mm = 2 × 0.6 or 3 × 0.4). Wider lines make much stronger crossing points."
+            },
+            "max_gap": {
+              "type": "number",
+              "title": "Max gap",
+              "default": 2.0,
+              "minimum": 0.2,
+              "unit": "mm",
+              "description": "Widest opening between two bands. Keep it below the smallest particle the wall must hold back."
+            },
+            "waves_per_cm": {
+              "type": "number",
+              "title": "Waves per cm",
+              "default": 0.75,
+              "minimum": 0.1,
+              "description": "Wave density along the band, rounded to whole waves per turn. More waves: more crossing points (stronger) and shorter bridges. Tested in PETG: 0.6–1.0, 0.75 preferred."
+            },
+            "top_inset": {
+              "type": "number",
+              "title": "Top ring inset",
+              "default": 0.3,
+              "minimum": 0,
+              "unit": "mm",
+              "description": "Makes the top ring this much narrower on each side, so the crests run into it instead of touching its edge."
+            },
+            "lid_type": {
+              "type": "string",
+              "title": "Lid",
+              "enum": [
+                "screw",
+                "snap",
+                "glue"
+              ],
+              "default": "screw",
+              "description": "A lid that plugs into the top wall, as wide as the tube. screw: a thread groove is cut into the inside of the top wall and a ridge runs around the plug. snap: a groove in the top wall, a bead and relief slots on the plug. glue: a plain plug. The lid is placed beside the tube, plate down, ready to print."
+            },
+            "lid_depth": {
+              "type": "number",
+              "title": "Lid depth",
+              "default": 12,
+              "minimum": 2,
+              "unit": "mm",
+              "description": "How far the plug reaches into the top wall. The top wall must be at least this tall; a screw lid needs at least two turns (2 × pitch)."
+            },
+            "plug_wall": {
+              "type": "number",
+              "title": "Plug wall",
+              "default": 2.4,
+              "minimum": 1.2,
+              "unit": "mm",
+              "description": "Wall of the lid's plug. 2.4 mm = 4 lines at 0.6 mm or 6 at 0.4 mm."
+            },
+            "lid_top": {
+              "type": "number",
+              "title": "Lid top",
+              "default": 2.0,
+              "minimum": 0.6,
+              "unit": "mm",
+              "description": "Thickness of the lid plate."
+            },
+            "thread_pitch": {
+              "type": "number",
+              "title": "Thread pitch",
+              "default": 3.0,
+              "minimum": 1.5,
+              "unit": "mm",
+              "description": "Screw lid: rise per turn. The thread is 0.3 × pitch deep with flanks 42° from vertical, so it prints without supports."
+            },
+            "snap_bead": {
+              "type": "number",
+              "title": "Snap bead",
+              "default": 0.6,
+              "minimum": 0.1,
+              "unit": "mm",
+              "description": "Snap lid: how far the bead stands out of the plug (45° flanks)."
+            },
+            "relief_slots": {
+              "type": "number",
+              "title": "Relief slots",
+              "default": 8,
+              "minimum": 0,
+              "description": "Snap lid: slots in the plug from its tip, so it flexes. 0: a closed plug."
+            },
+            "fit_from": {
+              "type": "number",
+              "title": "Fit from",
+              "default": 0.15,
+              "minimum": 0.01,
+              "unit": "mm",
+              "description": "Tightest clearance to try."
+            },
+            "fit_to": {
+              "type": "number",
+              "title": "Fit to",
+              "default": 0.35,
+              "minimum": 0.01,
+              "unit": "mm",
+              "description": "Loosest clearance to try."
+            },
+            "fit_step": {
+              "type": "number",
+              "title": "Fit step",
+              "default": 0.05,
+              "minimum": 0.01,
+              "unit": "mm",
+              "description": "Change from one lid to the next (at most 8 lids)."
+            }
+          }
+        },
+        "slots": [
+          {
+            "kind": "ribbon",
+            "name": "Model"
+          }
+        ]
+      },
+      {
+        "name": "calibration-tower",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "outer_diameter": {
+              "type": "number",
+              "title": "Outer diameter",
+              "default": 90,
+              "minimum": 10,
+              "unit": "mm",
+              "description": "Outside of the tube, at the tips of the outer wave crests."
+            },
+            "line_width": {
+              "type": "number",
+              "title": "Line width",
+              "default": 1.2,
+              "minimum": 0.4,
+              "unit": "mm",
+              "description": "Width of each band. Use a whole multiple of your extrusion width (1.2 mm = 2 × 0.6 or 3 × 0.4). Wider lines make much stronger crossing points."
+            },
+            "max_gap": {
+              "type": "number",
+              "title": "Max gap",
+              "default": 2.0,
+              "minimum": 0.2,
+              "unit": "mm",
+              "description": "Widest opening between two bands. Keep it below the smallest particle the wall must hold back."
+            },
+            "band_height": {
+              "type": "number",
+              "title": "Band height",
+              "default": 2.0,
+              "minimum": 0.4,
+              "unit": "mm",
+              "description": "Height of one band, i.e. one row of openings. Lower bands give more open area. Stretched so whole bands fill the zone."
+            },
+            "top_inset": {
+              "type": "number",
+              "title": "Top ring inset",
+              "default": 0.3,
+              "minimum": 0,
+              "unit": "mm",
+              "description": "Makes the top ring this much narrower on each side, so the crests run into it instead of touching its edge."
+            },
+            "tower_from": {
+              "type": "number",
+              "title": "From",
+              "default": 1.0,
+              "minimum": 0.1,
+              "description": "Waves per cm of the bottom section (densest, strongest)."
+            },
+            "tower_to": {
+              "type": "number",
+              "title": "To",
+              "default": 0.4,
+              "minimum": 0.1,
+              "description": "Waves per cm of the top section (sparsest, longest bridges)."
+            },
+            "tower_step": {
+              "type": "number",
+              "title": "Step",
+              "default": 0.1,
+              "minimum": 0.01,
+              "description": "Change per section. Values that round to the same waves per turn as a lower section are skipped."
+            },
+            "tower_section": {
+              "type": "number",
+              "title": "Section height",
+              "default": 10,
+              "minimum": 1,
+              "unit": "mm",
+              "description": "Perforated height of each section."
+            },
+            "rings": {
+              "type": "string",
+              "title": "Between sections",
+              "enum": [
+                "label",
+                "thin",
+                "none"
+              ],
+              "default": "label",
+              "description": "label: a closed ring under each section, engraved with its actual waves per cm. thin: a plain thin ring. none: the densities sit straight on each other (a 2 mm ring stays at the bottom and the top)."
+            },
+            "label_ring": {
+              "type": "number",
+              "title": "Label ring",
+              "default": 6,
+              "minimum": 3,
+              "unit": "mm",
+              "description": "Height of the engraved ring (digits are 1.6 mm shorter)."
+            },
+            "thin_ring": {
+              "type": "number",
+              "title": "Thin ring",
+              "default": 1.0,
+              "minimum": 0.4,
+              "unit": "mm",
+              "description": "Height of the plain ring between sections."
+            }
+          }
+        },
+        "slots": [
+          {
+            "kind": "ribbon",
+            "name": "Model"
+          }
+        ]
+      }
+    ],
+    "limits": {
+      "fuel": 2000000000,
+      "memory_mib": 32,
+      "deadline_ms": 5000
+    }
   }
 }
