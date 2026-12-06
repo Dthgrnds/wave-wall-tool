@@ -18,6 +18,24 @@ and the closed bottom/top sections. The tool reports bridge length, open
 area, contact per band joint and volume, and warns about values outside the
 range tested in PETG prints.
 
+### Lids, slits and a calibration tower
+
+- **Lid:** screw-on, snap-on or glue-on. The lid plugs into the tube's top
+  wall, so its plate has the same diameter as the tube. The screw thread and
+  the snap groove are cut into the inside of the top wall; the matching ridge
+  or bead sits on the lid's plug. The lid downloads as its own STL, turned
+  over for printing (plate on the bed, no supports).
+- **Lid fit test:** one zip with a short ring of the top wall and several lids
+  with different clearances, each engraved with its fit, so you can find the
+  right fit for your printer without printing the whole tube.
+- **Slits** in the floor and in the lid plate, for circulation. They print
+  flat on the bed, so they need no bridges.
+- **Calibration tower:** one print with sections of falling waves per cm
+  (densest at the bottom), separated by rings engraved with each section's
+  value, by thin plain rings, or by nothing. The page lists bridge length,
+  contact and height range per section, so you can pick the sparsest pattern
+  your printer still bridges cleanly.
+
 ## Also as a SolidCraft plugin
 
 **Wave-Lattice Perforated Tube** builds the same tubes inside

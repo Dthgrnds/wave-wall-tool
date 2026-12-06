@@ -8,7 +8,7 @@
 <body>
 <title>Wave Tube Generator</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Generate wave-lattice tubes: perforated walls that print as closed loops. Exports STL.">
+<meta name="description" content="Generate wave-lattice tubes with screw, snap or glue lids, and calibration towers: perforated walls that print as closed loops. Exports STL.">
 <!-- SPDX-License-Identifier: MIT. Bundles three.js (MIT) and manifold-3d (Apache-2.0). -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
@@ -16,18 +16,18 @@
 /* Layout: instrument panel — parameter column left, model and readout right; one column on phones. */
 :root {
   --bg: #f3f4f1; --panel: #ffffff; --ink: #1d2422; --muted: #5d6a66; --line: #d5dbd7;
-  --accent: #c8611d; --accent-ink: #ffffff; --model: #d9772e; --warn: #9a5b00; --warn-bg: #fdf1dc;
+  --accent: #c8611d; --accent-ink: #ffffff; --model: #d9772e; --model-2: #4f8a80; --warn: #9a5b00; --warn-bg: #fdf1dc;
   --bad: #a3261b; --bad-bg: #fbe6e3; --ok: #2f6b4f;
   --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-data: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --bg: #151918; --panel: #1d2321; --ink: #e5ebe8; --muted: #9aa8a3; --line: #323b38;
-  --accent: #e8813a; --accent-ink: #1a1208; --model: #e8813a; --warn: #f0b85c; --warn-bg: #3a2c14;
+  --accent: #e8813a; --accent-ink: #1a1208; --model: #e8813a; --model-2: #7fb8ad; --warn: #f0b85c; --warn-bg: #3a2c14;
   --bad: #f08a7e; --bad-bg: #3d1e1a; --ok: #7fc8a2; color-scheme: dark } }
 :root[data-theme="dark"] {
   --bg: #151918; --panel: #1d2321; --ink: #e5ebe8; --muted: #9aa8a3; --line: #323b38;
-  --accent: #e8813a; --accent-ink: #1a1208; --model: #e8813a; --warn: #f0b85c; --warn-bg: #3a2c14;
+  --accent: #e8813a; --accent-ink: #1a1208; --model: #e8813a; --model-2: #7fb8ad; --warn: #f0b85c; --warn-bg: #3a2c14;
   --bad: #f08a7e; --bad-bg: #3d1e1a; --ok: #7fc8a2; color-scheme: dark }
 
 * { box-sizing: border-box }
@@ -61,6 +61,20 @@ details p { margin: 6px 0 0; max-width: 60ch; line-height: 1.5 }
 details .range { color: var(--ink) }
 details .range b { font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-right: 4px }
 .tip { margin: 0; font-size: 12px; color: var(--muted) }
+.seg { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 6px; overflow: hidden }
+.seg label { position: relative; text-align: center; padding: 7px 6px; cursor: pointer; font-weight: 500; font-size: 13px }
+.seg input { position: absolute; opacity: 0; pointer-events: none }
+.seg label:has(input:checked) { background: var(--accent); color: var(--accent-ink) }
+.seg label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px }
+label.check { display: flex; gap: 8px; align-items: flex-start; cursor: pointer }
+label.check input { margin: 3px 0 0; accent-color: var(--accent) }
+label.check small { display: block; color: var(--muted); font-size: 12px; line-height: 1.3 }
+table.sections { width: 100%; border-collapse: collapse; font-size: 13px }
+.sections th { text-align: right; font-weight: 500; font-size: 12px; color: var(--muted); padding: 4px 8px; border-bottom: 1px solid var(--line) }
+.sections td { text-align: right; padding: 5px 8px; font: 500 13px var(--font-data); font-variant-numeric: tabular-nums; border-bottom: 1px solid var(--line); white-space: nowrap }
+.sections th:first-child, .sections td:first-child { text-align: left }
+.sections td.warn { color: var(--warn) } .sections td.bad { color: var(--bad) }
+.tablewrap { overflow-x: auto }
 
 .main { display: grid; gap: 16px; min-width: 0; align-content: start }
 .viewer { position: relative; aspect-ratio: 4 / 3; max-width: 100%; overflow: hidden }
@@ -99,10 +113,18 @@ button:disabled { opacity: 0.5; cursor: default }
 <div class="wrap">
   <header>
     <h1>Wave Tube Generator</h1>
-    <p>Perforated tube walls that print as closed loops: stacked wavy bands, half a wave apart, touch where they cross and leave gaps between. No retractions, one short bridge per gap.</p>
+    <p>Perforated tube walls that print as closed loops: stacked wavy bands, half a wave apart, touch where they cross and leave gaps between. No retractions, one short bridge per gap. Add a screw, snap or glue lid and slits in the floor and lid, or print a calibration tower to choose the wave density.</p>
   </header>
 
   <form class="panel" id="params" autocomplete="off" novalidate>
+    <fieldset>
+      <h2>Make</h2>
+      <div class="seg" role="radiogroup" aria-label="What to make">
+        <label><input type="radio" name="mode" value="tube" checked> Tube and lid</label>
+        <label><input type="radio" name="mode" value="tower"> Calibration tower</label>
+      </div>
+      <p class="tip" data-show="tower">One print with sections of falling waves per cm, built from the diameter and lattice values below. Print it, then pick the sparsest section that bridged cleanly and is strong enough for your part.</p>
+    </fieldset>
     <fieldset>
       <h2>Values</h2>
       <div class="row"><span></span><button type="button" id="reset">Reset values</button></div>
@@ -114,7 +136,7 @@ button:disabled { opacity: 0.5; cursor: default }
         <div class="row"><label for="outerDiameter">Outer diameter <span class="unit">mm</span><small>Outside of the tube, at the tips of the outer wave crests.</small></label><input id="outerDiameter" type="text" inputmode="decimal" spellcheck="false" data-step="0.5" aria-describedby="outerDiameter-more"></div>
         <details id="outerDiameter-more"><summary>More</summary><p>The wall&#x27;s outer envelope. The inner diameter is smaller by twice the wall depth (max gap + 2 × line width). The number of waves per turn must be whole, so small tubes round the density more coarsely: at Ø30 one wave more or less changes it by about 0.06 waves/cm.</p><p class="range"><b>Range</b> 20–250 mm, limited by your printer&#x27;s bed. Below about Ø20 the waves crowd the inside.</p></details>
       </div>
-      <div class="field">
+      <div class="field" data-show="tube">
         <div class="row"><label for="height">Height <span class="unit">mm</span><small>Total height, including the closed walls.</small></label><input id="height" type="text" inputmode="decimal" spellcheck="false" data-step="1" aria-describedby="height-more"></div>
         <details id="height-more"><summary>More</summary><p>The perforated zone is what remains between the bottom and top walls. It is filled with whole bands.</p><p class="range"><b>Range</b> Up to your printer&#x27;s build height. The zone must hold at least two bands.</p></details>
       </div>
@@ -129,7 +151,7 @@ button:disabled { opacity: 0.5; cursor: default }
         <div class="row"><label for="maxGap">Max gap <span class="unit">mm</span><small>Widest opening between two neighbouring bands.</small></label><input id="maxGap" type="text" inputmode="decimal" spellcheck="false" data-step="0.1" aria-describedby="maxGap-more"></div>
         <details id="maxGap-more"><summary>More</summary><p>The gap opens to this width midway between two crossing points. To hold back loose material, keep it clearly below the smallest particle: for example 2.0 mm for 3–4 mm particles. A wider gap gives more open area (16 % at 1 mm, 41 % at 2 mm, 58 % at 3 mm, with 2 mm bands), but a deeper wall and tighter curves.</p><p class="range"><b>Range</b> 0.8–3 mm. Below about 1 mm, test-print first: squished lines and stringing can close small gaps.</p></details>
       </div>
-      <div class="field">
+      <div class="field" data-show="tube">
         <div class="row"><label for="wavesPerCm">Waves per cm<small>How densely the bands wave. More waves make a stronger wall.</small></label><input id="wavesPerCm" type="text" inputmode="decimal" spellcheck="false" data-step="0.01" aria-describedby="wavesPerCm-more"></div>
         <details id="wavesPerCm-more"><summary>More</summary><p>Counted along the band, so a value behaves the same on any diameter. It is rounded to a whole number of waves per turn so each loop closes (the result shows the actual value). Every wave makes two crossing points per band joint, and the wall breaks at those points first. Fewer waves give longer bridges (about half a wavelength: 12.4 mm at 0.41, 6.8 mm at 0.75, 5.1 mm at 1.0) and gentler curves that print slightly faster.</p><p class="range"><b>Range</b> 0.6–1.0. PETG tests (0.6 mm nozzle, 0.18 mm layers): no sagging even at 0.41, but rings broke at the crossing points below 0.59; 0.75 is preferred. Above about 1.0 the inner edge curves get tighter than 1 mm and printing slows.</p></details>
       </div>
@@ -140,21 +162,126 @@ button:disabled { opacity: 0.5; cursor: default }
     </fieldset>
     <fieldset>
       <h2>Closed sections</h2>
-      <div class="field">
+      <div class="field" data-show="tube">
         <div class="row"><label for="bottomSolid">Bottom wall <span class="unit">mm</span><small>Solid ring at the bottom, as deep as the wall.</small></label><input id="bottomSolid" type="text" inputmode="decimal" spellcheck="false" data-step="0.5" aria-describedby="bottomSolid-more"></div>
         <details id="bottomSolid-more"><summary>More</summary><p>For seating the tube in a socket, gluing or clamping. It includes the floor, if there is one. With 0 the bands start directly on the bed.</p><p class="range"><b>Range</b> 0, or 2–20 mm. Example: 8 mm (a 5 mm socket plus 3 mm of wall).</p></details>
       </div>
-      <div class="field">
+      <div class="field" data-show="tube">
         <div class="row"><label for="floor">Floor <span class="unit">mm</span><small>Closed bottom disc. 0 makes an open tube.</small></label><input id="floor" type="text" inputmode="decimal" spellcheck="false" data-step="0.5" aria-describedby="floor-more"></div>
         <details id="floor-more"><summary>More</summary><p>Closes the bottom end, for example so air cannot pass straight through. It sits inside the bottom wall, so it cannot be thicker than the bottom wall.</p><p class="range"><b>Range</b> 0, or 1.2–3 mm (at least 4–6 print layers).</p></details>
       </div>
-      <div class="field">
+      <div class="field" data-show="tube">
         <div class="row"><label for="topSolid">Top wall <span class="unit">mm</span><small>Solid ring at the top.</small></label><input id="topSolid" type="text" inputmode="decimal" spellcheck="false" data-step="0.5" aria-describedby="topSolid-more"></div>
         <details id="topSolid-more"><summary>More</summary><p>For a lid, gasket or clamp. A tall top wall keeps the upper part closed, for example where loose contents settle and must not leave a gap. With 0 the tube ends with a band.</p><p class="range"><b>Range</b> 0, or 2–30 mm.</p></details>
       </div>
       <div class="field">
         <div class="row"><label for="topInset">Top ring inset <span class="unit">mm</span><small>Makes the top ring slightly narrower than the wall.</small></label><input id="topInset" type="text" inputmode="decimal" spellcheck="false" data-step="0.05" aria-describedby="topInset-more"></div>
         <details id="topInset-more"><summary>More</summary><p>The wave crests reach exactly the outer and inner diameter. Narrowing the top ring by this much on both sides lets the crests run into it instead of touching its edge along a line, which would leave hair-thin slivers. Only used when there is a top wall.</p><p class="range"><b>Range</b> 0.2–0.5 mm. Tested: 0.3 mm.</p></details>
+      </div>
+    </fieldset>
+    <fieldset data-show="tube">
+      <h2>Lid</h2>
+      <div class="field">
+        <div class="row"><label for="lidType">Lid<small>A lid that plugs into the top wall, as wide as the tube.</small></label><select id="lidType" aria-describedby="lidType-more">
+          <option value="none">None</option><option value="screw">Screw-on</option><option value="snap">Snap-on</option><option value="glue">Glue-on</option></select></div>
+        <details id="lidType-more"><summary>More</summary><p>The lid is a plate as wide as the tube with a plug that goes down into the top wall, so the outer diameter stays the same. <b>Screw-on:</b> a right-hand thread groove is cut into the inside of the top wall and a matching ridge runs around the plug. <b>Snap-on:</b> a bead around the plug clicks into a groove inside the top wall; slots in the plug let it flex. <b>Glue-on:</b> a plain plug with a small glue gap.</p><p>The top wall must be at least as tall as the lid depth. The lid downloads as its own STL, turned over for printing: plate on the bed, no supports. All slopes are 45° or steeper.</p></details>
+      </div>
+      <div class="field" data-lid="any">
+        <div class="row"><label for="lidDepth">Lid depth <span class="unit">mm</span><small>How far the plug reaches into the top wall.</small></label><input id="lidDepth" type="text" inputmode="decimal" spellcheck="false" data-step="0.5" aria-describedby="lidDepth-more"></div>
+        <details id="lidDepth-more"><summary>More</summary><p>The length of the thread, snap plug or glue joint. The top wall must be at least this tall. A screw lid needs at least two turns of thread (2 × pitch); a snap lid needs room for its lead-in and bead.</p><p class="range"><b>Range</b> 6–20 mm. Example: 12 mm (about 3 turns at 3 mm pitch).</p></details>
+      </div>
+      <div class="field" data-lid="any">
+        <div class="row"><label for="lidWall">Plug wall <span class="unit">mm</span><small>Wall of the plug that goes into the tube.</small></label><input id="lidWall" type="text" inputmode="decimal" spellcheck="false" data-step="0.1" aria-describedby="lidWall-more"></div>
+        <details id="lidWall-more"><summary>More</summary><p>2.4 mm prints as 4 lines at 0.6 mm or 6 at 0.4 mm. A snap plug flexes more easily with a thinner wall but holds less. The thread or snap groove is cut into the tube's top wall, which must keep at least 1.2 mm behind it (the wall depth is max gap + 2 × line width).</p><p class="range"><b>Range</b> 1.2–4 mm.</p></details>
+      </div>
+      <div class="field" data-lid="any">
+        <div class="row"><label for="lidTop">Lid top <span class="unit">mm</span><small>Thickness of the lid plate.</small></label><input id="lidTop" type="text" inputmode="decimal" spellcheck="false" data-step="0.1" aria-describedby="lidTop-more"></div>
+        <details id="lidTop-more"><summary>More</summary><p>The plate prints first, on the bed. With lid slits, a thicker plate is stiffer between the slits.</p><p class="range"><b>Range</b> 1.2–3 mm (at least 4–6 print layers).</p></details>
+      </div>
+      <div class="field" data-lid="any">
+        <div class="row"><label for="fit">Fit clearance <span class="unit">mm</span><small>Gap per side between plug and top wall.</small></label><input id="fit" type="text" inputmode="decimal" spellcheck="false" data-step="0.05" aria-describedby="fit-more"></div>
+        <details id="fit-more"><summary>More</summary><p>For a screw lid it is measured across the thread flanks. Too tight and the parts bind or need force; too loose and a screw lid wobbles and a snap lid rattles. A glue joint wants a thin, even gap. Not sure? Download a fit test below.</p><p class="range"><b>Range</b> 0.15–0.4 mm (screw 0.25–0.35, snap 0.2–0.3, glue 0.15–0.25).</p></details>
+      </div>
+      <div class="field" data-lid="screw">
+        <div class="row"><label for="threadPitch">Thread pitch <span class="unit">mm</span><small>Rise per turn of the screw thread.</small></label><input id="threadPitch" type="text" inputmode="decimal" spellcheck="false" data-step="0.5" aria-describedby="threadPitch-more"></div>
+        <details id="threadPitch-more"><summary>More</summary><p>The thread is 0.3 × pitch deep with flanks 42° from vertical, so it prints without supports. Both ends of the thread taper out. Coarse threads print best and start more easily.</p><p class="range"><b>Range</b> 2.5–5 mm. Example: 3 mm.</p></details>
+      </div>
+      <div class="field" data-lid="snap">
+        <div class="row"><label for="snapDepth">Snap bead <span class="unit">mm</span><small>How far the bead stands out of the plug.</small></label><input id="snapDepth" type="text" inputmode="decimal" spellcheck="false" data-step="0.1" aria-describedby="snapDepth-more"></div>
+        <details id="snapDepth-more"><summary>More</summary><p>The bead has 45° flanks and sits halfway down the plug. A taller bead holds harder but needs more force; PLA cracks at the slots sooner than PETG.</p><p class="range"><b>Range</b> 0.4–1.0 mm. Example: 0.6 mm.</p></details>
+      </div>
+      <div class="field" data-lid="snap">
+        <div class="row"><label for="snapSlots">Relief slots<small>Slots in the plug, so it flexes past the groove's edge.</small></label><input id="snapSlots" type="text" inputmode="decimal" spellcheck="false" data-step="1" aria-describedby="snapSlots-more"></div>
+        <details id="snapSlots-more"><summary>More</summary><p>Vertical slots 1.5 mm wide from the plug's tip, 70 % of the lid depth long. 0 makes a closed ring, which only works with a small bead or a flexible material.</p><p class="range"><b>Range</b> 0, or 6–12.</p></details>
+      </div>
+      <h2 data-lid="any" style="margin-top:6px">Fit test</h2>
+      <p class="tip" data-lid="any">A short ring of the top wall and one lid per clearance, each engraved with its fit inside the plate. Print them and keep the fit that feels right.</p>
+      <div class="field" data-lid="any">
+        <div class="row"><label for="fitFrom">Fit from <span class="unit">mm</span><small>Tightest clearance to try.</small></label><input id="fitFrom" type="text" inputmode="decimal" spellcheck="false" data-step="0.05" aria-describedby="fitFrom-more"></div>
+        <details id="fitFrom-more"><summary>More</summary><p>The test lids have no slits, so they print quickly.</p><p class="range"><b>Range</b> 0.05–0.3 mm.</p></details>
+      </div>
+      <div class="field" data-lid="any">
+        <div class="row"><label for="fitTo">Fit to <span class="unit">mm</span><small>Loosest clearance to try.</small></label><input id="fitTo" type="text" inputmode="decimal" spellcheck="false" data-step="0.05" aria-describedby="fitTo-more"></div>
+        <details id="fitTo-more"><summary>More</summary><p>The ring is the lid depth plus 3 mm tall and has the same groove as the tube.</p><p class="range"><b>Range</b> 0.2–0.5 mm.</p></details>
+      </div>
+      <div class="field" data-lid="any">
+        <div class="row"><label for="fitStep">Fit step <span class="unit">mm</span><small>Change from one test lid to the next.</small></label><input id="fitStep" type="text" inputmode="decimal" spellcheck="false" data-step="0.05" aria-describedby="fitStep-more"></div>
+        <details id="fitStep-more"><summary>More</summary><p>At most 8 lids.</p><p class="range"><b>Range</b> 0.05–0.1 mm.</p></details>
+      </div>
+    </fieldset>
+    <fieldset data-show="tube">
+      <h2>Slits</h2>
+      <div class="field">
+        <label class="check" for="floorSlits"><input type="checkbox" id="floorSlits"> <span>Slits in the floor<small>Circulation through the bottom. Needs a floor.</small></span></label>
+        <details><summary>More</summary><p>Parallel slits through the floor, inside the inner diameter. The floor prints on the bed, so the slits need no bridges.</p></details>
+      </div>
+      <div class="field" data-lid="any">
+        <label class="check" for="lidSlits"><input type="checkbox" id="lidSlits"> <span>Slits in the lid<small>Circulation through the lid plate.</small></span></label>
+        <details><summary>More</summary><p>Parallel slits through the lid plate, over the tube's opening. The lid prints plate down, so the slits need no bridges.</p></details>
+      </div>
+      <div class="field" data-slits>
+        <div class="row"><label for="slitWidth">Slit width <span class="unit">mm</span><small>Width of each slit.</small></label><input id="slitWidth" type="text" inputmode="decimal" spellcheck="false" data-step="0.1" aria-describedby="slitWidth-more"></div>
+        <details id="slitWidth-more"><summary>More</summary><p>To hold back loose material, keep it below the smallest particle, as with the max gap. A slit lets elongated particles through end-on more easily than the wall's lens-shaped gaps do.</p><p class="range"><b>Range</b> 1–3 mm. Example: 2 mm for 3–4 mm particles.</p></details>
+      </div>
+      <div class="field" data-slits>
+        <div class="row"><label for="slitRib">Slit rib <span class="unit">mm</span><small>Plastic between neighbouring slits.</small></label><input id="slitRib" type="text" inputmode="decimal" spellcheck="false" data-step="0.1" aria-describedby="slitRib-more"></div>
+        <details id="slitRib-more"><summary>More</summary><p>Also the margin between the slits and the wall. Wider ribs make a stiffer floor or lid with less open area.</p><p class="range"><b>Range</b> 1.2–3 mm.</p></details>
+      </div>
+      <div class="field" data-slits>
+        <div class="row"><label for="slitLength">Max slit length <span class="unit">mm</span><small>Longer slits are split by cross ribs.</small></label><input id="slitLength" type="text" inputmode="decimal" spellcheck="false" data-step="1" aria-describedby="slitLength-more"></div>
+        <details id="slitLength-more"><summary>More</summary><p>Cross ribs keep the floor stiff and stop long slits from bending open. Each row is divided into equal slits no longer than this.</p><p class="range"><b>Range</b> 10–40 mm.</p></details>
+      </div>
+    </fieldset>
+    <fieldset data-show="tower">
+      <h2>Tower</h2>
+      <div class="field">
+        <div class="row"><label for="towerFrom">From<small>Waves per cm of the bottom section.</small></label><input id="towerFrom" type="text" inputmode="decimal" spellcheck="false" data-step="0.05" aria-describedby="towerFrom-more"></div>
+        <details id="towerFrom-more"><summary>More</summary><p>The tower runs from dense at the bottom (short bridges, strong) to sparse at the top (long bridges), so a sagging bridge high up does not spoil the sections below it. Each value is rounded to a whole number of waves per turn for this diameter; the number engraved under each section is the actual value.</p><p class="range"><b>Range</b> 0.4–1.2. The highest value is limited by the line width and gap (the inner band edge must not fold).</p></details>
+      </div>
+      <div class="field">
+        <div class="row"><label for="towerTo">To<small>Waves per cm of the top section.</small></label><input id="towerTo" type="text" inputmode="decimal" spellcheck="false" data-step="0.05" aria-describedby="towerTo-more"></div>
+        <details id="towerTo-more"><summary>More</summary><p>The sparsest pattern to try. PETG tests (0.6 mm nozzle) bridged 0.41 waves per cm (12.4 mm bridges) without sagging, but rings broke at the contact points below 0.59.</p><p class="range"><b>Range</b> 0.3–1.0.</p></details>
+      </div>
+      <div class="field">
+        <div class="row"><label for="towerStep">Step<small>Change in waves per cm from one section to the next.</small></label><input id="towerStep" type="text" inputmode="decimal" spellcheck="false" data-step="0.05" aria-describedby="towerStep-more"></div>
+        <details id="towerStep-more"><summary>More</summary><p>Values that round to the same number of waves per turn as the section below are skipped, so on small diameters fewer sections than expected may appear.</p><p class="range"><b>Range</b> 0.05–0.2. At most 20 sections.</p></details>
+      </div>
+      <div class="field">
+        <div class="row"><label for="towerSection">Section height <span class="unit">mm</span><small>Perforated height of each section.</small></label><input id="towerSection" type="text" inputmode="decimal" spellcheck="false" data-step="1" aria-describedby="towerSection-more"></div>
+        <details id="towerSection-more"><summary>More</summary><p>Filled with whole bands of the band height above. 10 mm holds five 2 mm bands, which is enough to judge bridges and to squeeze the section by hand.</p><p class="range"><b>Range</b> At least two bands; 8–20 mm.</p></details>
+      </div>
+      <div class="field">
+        <div class="row"><label for="towerRings">Between sections<small>What separates two densities.</small></label><select id="towerRings" aria-describedby="towerRings-more">
+          <option value="label">Label ring</option><option value="thin">Thin ring</option><option value="none">Nothing</option></select></div>
+        <details id="towerRings-more"><summary>More</summary><p><b>Label ring:</b> a closed ring under each section, engraved with its waves per cm. <b>Thin ring:</b> a plain closed ring, just enough to show where one density ends. <b>Nothing:</b> the bands of one density sit straight on the next; the table below gives each section's height range so you can tell them apart. Without labels the tower is shorter and quicker, and a 2 mm ring is kept at the bottom (bed adhesion) and the top.</p></details>
+      </div>
+      <div class="field" data-ring="label">
+        <div class="row"><label for="towerRing">Label ring <span class="unit">mm</span><small>Closed ring under each section, engraved with its waves per cm.</small></label><input id="towerRing" type="text" inputmode="decimal" spellcheck="false" data-step="0.5" aria-describedby="towerRing-more"></div>
+        <details id="towerRing-more"><summary>More</summary><p>The value is engraved 0.5 mm deep in seven-segment digits on the side that faces you in the preview. The digits are the ring height minus 1.6 mm tall. A ring also separates the sections, because neighbouring densities do not line up.</p><p class="range"><b>Range</b> 3–10 mm. Below 5 mm the digits get hard to read at 0.6 mm nozzles.</p></details>
+      </div>
+      <div class="field" data-ring="thin">
+        <div class="row"><label for="towerThin">Thin ring <span class="unit">mm</span><small>Height of the plain ring between sections.</small></label><input id="towerThin" type="text" inputmode="decimal" spellcheck="false" data-step="0.1" aria-describedby="towerThin-more"></div>
+        <details id="towerThin-more"><summary>More</summary><p>A few print layers are enough to see where one density ends.</p><p class="range"><b>Range</b> 0.4–2 mm (at least 2 layers).</p></details>
       </div>
     </fieldset>
     <fieldset>
@@ -178,12 +305,15 @@ button:disabled { opacity: 0.5; cursor: default }
     <div class="panel readout">
       <h2>Result</h2>
       <dl class="figs" id="figs"></dl>
+      <div class="tablewrap" id="sectionsWrap" hidden><table class="sections" id="sections"></table></div>
       <ul class="notes" id="notes"></ul>
       <div class="actions">
-        <button type="button" class="primary" id="save" disabled>Download STL</button>
+        <button type="button" class="primary" id="save" disabled>Download tube STL</button>
+        <button type="button" class="primary" id="saveLid" disabled hidden>Download lid STL</button>
+        <button type="button" id="saveFit" disabled hidden>Download fit test</button>
         <span class="hint" id="savehint"></span>
       </div>
-      <p class="explain">Each band's centreline is r(θ) = r<sub>c</sub> + A·sin(Nθ + kπ). The gap between neighbouring bands is at most 2A − line width. The wave count per turn N is rounded from waves per cm, so the loop closes. Bridges are the stretches of a band between two contact points; contact is the area where consecutive bands overlap, which is where the wall breaks first. Print upright, floor down, no supports, perimeters only.</p>
+      <p class="explain">Each band's centreline is r(θ) = r<sub>c</sub> + A·sin(Nθ + kπ). The gap between neighbouring bands is at most 2A − line width. The wave count per turn N is rounded from waves per cm, so the loop closes. Bridges are the stretches of a band between two contact points; contact is the area where consecutive bands overlap, which is where the wall breaks first. Print upright, floor down, no supports, perimeters only. Lids print upside down, plate on the bed.</p>
     </div>
   </section>
 </div>
@@ -1283,7 +1413,37 @@ const DEFAULTS = {
   floor: 2.0,            // mm, closed floor (0 = open tube)
   topInset: 0.3,         // mm, top ring inset so the crests overlap it
   pointsPerWave: 32,     // polygon points per wavelength
+  // lid (plugs into the top wall; needs a top wall at least as tall as lidDepth)
+  lidType: "none",       // none | screw | snap | glue
+  lidDepth: 12,          // mm, how far the lid's plug reaches into the top wall
+  lidWall: 2.4,          // mm, wall of the lid's plug
+  lidTop: 2.0,           // mm, lid plate
+  fit: 0.25,             // mm, clearance per side between lid and tube
+  threadPitch: 3.0,      // mm, screw lid
+  snapDepth: 0.6,        // mm, snap bead height
+  snapSlots: 8,          // relief slots in the snap lid skirt (0 = none)
+  // circulation slits in the floor and the lid plate
+  floorSlits: false,
+  lidSlits: false,
+  slitWidth: 2.0,        // mm (keep below the smallest particle)
+  slitRib: 2.0,          // mm, material between slits
+  slitLength: 20,        // mm, longest slit before a cross rib
+  // calibration tower (uses diameter, line width, gap, band height, inset)
+  towerFrom: 1.0,        // waves per cm at the bottom section
+  towerTo: 0.4,          // waves per cm at the top section
+  towerStep: 0.1,
+  towerSection: 10,      // mm of lattice per section
+  towerRing: 6,          // mm, closed ring with the engraved value under each section
+  towerRings: "label",   // label | thin | none: what separates the sections
+  towerThin: 1.0,        // mm, plain ring between sections ("thin")
+  // lid fit test: a short ring of the top wall and one lid per fit
+  fitFrom: 0.15,         // mm
+  fitTo: 0.35,           // mm
+  fitStep: 0.05,         // mm
 };
+
+// Keys that are numbers typed in the form (the rest are choices).
+const NUMBER_KEYS = Object.keys(DEFAULTS).filter((k) => typeof DEFAULTS[k] === "number");
 
 const TAU = 2 * Math.PI;
 
@@ -1344,34 +1504,100 @@ const LABELS = {
   outerDiameter: "Outer diameter", height: "Height", lineWidth: "Line width", maxGap: "Max gap",
   wavesPerCm: "Waves per cm", bandHeight: "Band height", bottomSolid: "Bottom wall", topSolid: "Top wall",
   floor: "Floor", topInset: "Top ring inset", pointsPerWave: "Points per wave",
+  lidDepth: "Lid depth", lidWall: "Plug wall", lidTop: "Lid top", fit: "Fit clearance",
+  threadPitch: "Thread pitch", snapDepth: "Snap bead", snapSlots: "Relief slots",
+  slitWidth: "Slit width", slitRib: "Slit rib", slitLength: "Max slit length",
+  towerFrom: "From", towerTo: "To", towerStep: "Step", towerSection: "Section height", towerRing: "Label ring",
+  towerThin: "Thin ring", fitFrom: "Fit from", fitTo: "Fit to", fitStep: "Fit step",
 };
 
 // Radius of curvature of the centreline at a wave crest (≈ λ² / 4π²A).
 function crestRadius(s) { return (s.wavelength ** 2) / (4 * Math.PI ** 2 * s.A); }
 
 // Validate parameters; returns a list of problems (empty = ok).
-function check(p) {
+function checkLattice(p, keys) {
   const errs = [];
-  const pos = ["outerDiameter", "height", "lineWidth", "maxGap", "wavesPerCm", "bandHeight", "pointsPerWave"];
-  for (const k of pos) if (!(p[k] > 0)) errs.push(`${LABELS[k]}: enter a number above 0`);
-  for (const k of ["bottomSolid", "topSolid", "floor", "topInset"]) if (!(p[k] >= 0)) errs.push(`${LABELS[k]}: enter 0 or more`);
+  for (const k of keys) if (!(p[k] > 0)) errs.push(`${LABELS[k]}: enter a number above 0`);
   if (errs.length) return errs;
   if (p.pointsPerWave < 8) errs.push("Points per wave: use at least 8");
   const s = spec(p);
   if (crestRadius(s) <= p.lineWidth / 2)
-    errs.push(`Waves per cm: too many for this line width and gap — the inner edge of the band would fold over itself at the crests. Lower it below about ${(0.95 * 10 / Math.sqrt(p.lineWidth / 2 * 4 * Math.PI ** 2 * s.A)).toFixed(2)}`);
+    errs.push(`Waves per cm: too many for this line width and gap — the inner edge of the band would fold over itself at the crests. Lower it below about ${maxWavesPerCm(p).toFixed(2)}`);
   if (s.rIn <= 0) errs.push("Outer diameter: too small for this wall depth (max gap + 2 × line width)");
+  return errs;
+}
+
+// Highest waves per cm before the inner band edge folds over at the crests.
+function maxWavesPerCm(p) {
+  const A = (p.maxGap + p.lineWidth) / 2;
+  return 0.95 * 10 / Math.sqrt(p.lineWidth / 2 * 4 * Math.PI ** 2 * A);
+}
+
+function check(p) {
+  const errs = checkLattice(p, ["outerDiameter", "height", "lineWidth", "maxGap", "wavesPerCm", "bandHeight", "pointsPerWave"]);
+  for (const k of ["bottomSolid", "topSolid", "floor", "topInset"]) if (!(p[k] >= 0)) errs.push(`${LABELS[k]}: enter 0 or more`);
+  if (errs.length) return errs;
+  const s = spec(p);
   if (p.floor > p.bottomSolid) errs.push("Floor: must not be thicker than the bottom wall");
   if (p.topSolid > 0 && p.topInset * 2 >= s.rOut - s.rIn) errs.push("Top ring inset: too large for the wall depth");
   const zone = p.height - p.bottomSolid - p.topSolid;
   if (zone < 2 * p.bandHeight) errs.push("Height: the perforated zone (height − bottom wall − top wall) must hold at least two bands");
+  const lid = p.lidType && p.lidType !== "none";
+  if (lid) {
+    for (const k of ["lidDepth", "lidWall", "lidTop", "fit"]) if (!(p[k] > 0)) errs.push(`${LABELS[k]}: enter a number above 0`);
+    if (p.lidType === "screw" && !(p.threadPitch > 0)) errs.push("Thread pitch: enter a number above 0");
+    if (p.lidType === "snap") {
+      if (!(p.snapDepth > 0)) errs.push("Snap bead: enter a number above 0");
+      if (!(p.snapSlots >= 0)) errs.push("Relief slots: enter 0 or more");
+    }
+  }
+  if (p.floorSlits || (lid && p.lidSlits))
+    for (const k of ["slitWidth", "slitRib", "slitLength"]) if (!(p[k] > 0)) errs.push(`${LABELS[k]}: enter a number above 0`);
+  if (errs.length) return errs;
+  if (lid) {
+    if (p.topSolid < p.lidDepth) errs.push(`Lid depth: the lid plugs into the top wall, so the top wall must be at least as tall (${p.lidDepth} mm). Raise the top wall or lower the lid depth`);
+    if (p.lidType === "screw") {
+      if (p.lidDepth < 2 * p.threadPitch) errs.push("Lid depth: a screw lid needs at least two thread turns (2 × pitch)");
+      if (p.threadPitch < 1.5) errs.push("Thread pitch: use at least 1.5 mm, or the thread is too fine to print");
+    }
+    if (p.lidType === "snap" && p.lidDepth < 4 * p.snapDepth + 3) errs.push(`Lid depth: a snap lid needs at least ${(4 * p.snapDepth + 3).toFixed(1)} mm for the bead and the lead-in`);
+    const L = lidParts(s, p), collar = s.rOut - s.rIn - 2 * p.topInset;
+    if (collar - L.grooveDepth < 1.2) errs.push(`Top wall: only ${(collar - L.grooveDepth).toFixed(2)} mm of wall would remain behind the ${p.lidType === "screw" ? "thread" : "snap groove"}. Raise the max gap or line width (a deeper wall), or lower the ${p.lidType === "screw" ? "thread pitch" : "snap bead"}`);
+    if (p.lidWall < 1.2) errs.push("Plug wall: use at least 1.2 mm");
+    if (L.rPlugIn < 3) errs.push("Plug wall: too thick for this diameter");
+  }
+  if (p.floorSlits && !(p.floor > 0)) errs.push("Floor slits: there is no floor (set a floor thickness)");
+  return errs;
+}
+
+function towerValues(p) {
+  const out = [];
+  const lo = Math.min(p.towerFrom, p.towerTo), hi = Math.max(p.towerFrom, p.towerTo);
+  for (let v = hi; v >= lo - 1e-9 && out.length < 60; v -= p.towerStep) out.push(Math.round(v * 1000) / 1000);
+  return out;   // highest density first: the bottom section is the easiest to print
+}
+
+function checkTower(p) {
+  const ringKey = p.towerRings === "thin" ? ["towerThin"] : p.towerRings === "none" ? [] : ["towerRing"];
+  const errs = checkLattice(p, ["outerDiameter", "lineWidth", "maxGap", "bandHeight", "pointsPerWave",
+    "towerFrom", "towerTo", "towerStep", "towerSection", ...ringKey]);
+  if (!(p.topInset >= 0)) errs.push("Top ring inset: enter 0 or more");
+  if (errs.length) return errs;
+  const s = spec({ ...p, wavesPerCm: 1 });
+  if (p.topInset * 2 >= s.rOut - s.rIn) errs.push("Top ring inset: too large for the wall depth");
+  if (towerValues(p).length > 20) errs.push("Step: more than 20 sections. Raise the step or narrow the range");
+  if (p.towerSection < 2 * p.bandHeight) errs.push("Section height: must hold at least two bands");
+  if (p.towerRings === "label" && p.towerRing < 3) errs.push("Label ring: use at least 3 mm so the engraved value can be read");
+  if (p.towerRings === "thin" && p.towerThin < 0.4) errs.push("Thin ring: use at least 0.4 mm (two print layers)");
+  const top = Math.max(p.towerFrom, p.towerTo);
+  if (top > maxWavesPerCm(p)) errs.push(`From: ${top} waves per cm folds the inner band edge for this line width and gap. Start at ${maxWavesPerCm(p).toFixed(2)} or lower`);
   return errs;
 }
 
 // Build the tube. `wasm` is the initialised manifold-3d module.
 function build(wasm, p) {
   const { Manifold, CrossSection } = wasm;
-  const errs = check(p);
+  const errs = p.skipCheck ? checkLattice(p, []) : check(p);
   if (errs.length) throw new Error(errs.join("; "));
   const s = spec(p);
   const n = s.N * p.pointsPerWave;
@@ -1399,7 +1625,8 @@ function build(wasm, p) {
   const pieces = [];
   // bottom: floor disk + closed wall up to z0
   if (p.floor > 0) pieces.push(keep(new CrossSection([circle(s.rOut, ringN)])).extrude(p.floor));
-  if (z0 > 0) pieces.push(annulus(s.rIn, s.rOut).extrude(z0));
+  const bi = p.bottomInset || 0;          // tower label rings sit on an inset cap
+  if (z0 > 0) pieces.push(annulus(s.rIn + bi, s.rOut - bi).extrude(z0));
   // top: closed ring, inset so the crests overlap it (none if the top wall is 0)
   if (p.topSolid > 0)
     pieces.push(annulus(s.rIn + p.topInset, s.rOut - p.topInset).extrude(p.height - z1).translate([0, 0, z1]));
@@ -1409,8 +1636,26 @@ function build(wasm, p) {
     pieces.push(b.translate([0, 0, z]));
     if (i === count - 2 && p.topSolid > 0) pieces.push(b.translate([0, 0, z + h]));   // doubled band
   }
-  const tube = Manifold.union(pieces);
+  const lidType = p.topSolid > 0 && p.lidType && p.lidType !== "none" ? p.lidType : "none";
+  const L = lidType !== "none" ? lidParts(s, p) : null;
+  let tube = Manifold.union(pieces);
   for (const m of [...pieces, ...bands]) m.delete();
+  if (L) {
+    const cuts = L.tubeCut(wasm, p.height), cut = Manifold.union(cuts), t2 = tube.subtract(cut);
+    for (const m of [...cuts, cut, tube]) m.delete();
+    tube = t2;
+  }
+  let floorSlitArea = 0;
+  if (p.floorSlits && p.floor > 0) {
+    const cs = slitPattern(wasm, s.rIn - p.slitRib, p);
+    if (cs) {
+      floorSlitArea = cs.area();
+      const cut = cs.extrude(p.floor + 2).translate([0, 0, -1]);
+      const t2 = tube.subtract(cut);
+      tube.delete(); cut.delete(); cs.delete(); tube = t2;
+    }
+  }
+  const lid = L ? L.lid(wasm, p.height) : null;
 
   // 2D figures of one band interface
   const D0 = keep(new CrossSection([stripEdges(s, p.lineWidth, 0, n).outer]));
@@ -1449,9 +1694,313 @@ function build(wasm, p) {
     triangles: tube.numTri(),
     genus: tube.genus(),
     status: tube.status(),
+    floorSlitArea,
+    lid: lid && {
+      type: lidType,
+      outerDiameter: 2 * L.rOuter,
+      plugDiameter: 2 * L.rPlug,
+      height: p.lidDepth + p.lidTop,
+      volume: lid.manifold.volume(),
+      triangles: lid.manifold.numTri(),
+      genus: lid.manifold.genus(),
+      status: lid.manifold.status(),
+      slitArea: lid.slitArea,
+      threadDepth: L.threadDepth,
+      grooveDepth: L.grooveDepth,
+    },
   };
   for (const o of trash) o.delete();
-  return { tube, stats };
+  return { tube, lid: lid && lid.manifold, lidPrint: lid && lid.print, stats };
+}
+
+// ---- lids -------------------------------------------------------------------
+// The lid is a plug that goes into the top wall (the "collar", inset by
+// topInset), so the lid plate has the tube's outer diameter. Screw: a groove
+// is cut into the inside of the collar and a ridge runs around the plug.
+// Snap: a groove in the collar, a bead on the plug, relief slots in the plug.
+// Glue: a plain plug. Everything is built in assembly coordinates (tube top at
+// z = H); `print` is the lid turned over, plate on the bed. All slopes are 45°
+// or steeper; `fit` is the gap per side.
+const SIN45 = Math.SQRT1_2;
+
+function lidParts(s, p) {
+  const co = s.rOut - p.topInset, ci = s.rIn + p.topInset;   // collar radii
+  const D = p.lidDepth, T = p.lidTop, c = p.fit;
+  const cr = c / SIN45;                     // radial gap that gives `c` across a 45° flank
+  const type = p.lidType;
+  const P = p.threadPitch, d = 0.3 * P;     // thread depth; flanks rise 1.1·d (42° from vertical)
+  const b = p.snapDepth;
+  const rPlug = type === "screw" ? ci - cr : ci - c;                 // plug outside
+  const rPlugIn = rPlug - p.lidWall;                                 // plug inside
+  const rOuter = s.rOut;                                             // plate = tube outer diameter
+  const grooveDepth = type === "snap" ? b + cr - c : type === "screw" ? d : 0;   // cut into the collar
+  const threadDepth = type === "screw" ? d : 0;
+  const seg = Math.max(96, Math.round(rOuter * 4));
+
+  const rev = (wasm, pts) => {
+    const cs = new wasm.CrossSection([pts]); const m = cs.revolve(seg); cs.delete(); return m;
+  };
+  // Thread ridge: the axial profile swept along a helix (z rises P per turn,
+  // right-hand), growing outward from radius rBase. Lower flank z(r) =
+  // −(f/2 + a) + (r − rBase)·a/d. `depth(φ)` shrinks it at its ends. The
+  // collar groove is the plug ridge shifted outward by the radial clearance.
+  const a = 1.1 * d, f = (P - 2 * a) / 2, ov = Math.min(0.2, 0.05 * P);
+  const thread = (wasm, rBase, phi0, phi1, zc0, depth) => {
+    const per = 128, M = Math.max(8, Math.ceil(((phi1 - phi0) / TAU) * per));
+    const ri = rBase - ov, prof = [];
+    for (let j = 0; j <= M; j++) {
+      const ph = phi0 + ((phi1 - phi0) * j) / M, zc = zc0 + (P * ph) / TAU, dd = depth(ph);
+      const zi = f / 2 + a + (ov * a) / d, zo = f / 2 + a - (dd * a) / d;
+      prof.push([[ri, zc - zi], [rBase + dd, zc - zo], [rBase + dd, zc + zo], [ri, zc + zi]].map(([r, z]) => [r * Math.cos(ph), r * Math.sin(ph), z]));
+    }
+    const vp = new Float32Array((M + 1) * 12), tv = [];
+    prof.forEach((ring, j) => ring.forEach((v, k) => vp.set(v, 12 * j + 3 * k)));
+    for (let j = 0; j < M; j++)
+      for (let k = 0; k < 4; k++) {
+        const a0 = 4 * j + k, a1 = 4 * j + ((k + 1) % 4), b0 = a0 + 4, b1 = a1 + 4;
+        tv.push(a0, b0, b1, a0, b1, a1);
+      }
+    tv.push(0, 1, 2, 0, 2, 3);
+    const e = 4 * M; tv.push(e, e + 2, e + 1, e, e + 3, e + 2);
+    let m = new wasm.Manifold(new wasm.Mesh({ numProp: 3, vertProperties: vp, triVerts: new Uint32Array(tv) }));
+    if (m.volume() < 0 || m.status() !== "NoError") {          // wrong winding: flip
+      m.delete();
+      for (let i = 0; i < tv.length; i += 3) [tv[i + 1], tv[i + 2]] = [tv[i + 2], tv[i + 1]];
+      m = new wasm.Manifold(new wasm.Mesh({ numProp: 3, vertProperties: vp, triVerts: new Uint32Array(tv) }));
+    }
+    return m;
+  };
+  const half = f / 2 + a + 0.2;               // ridge half-height, plus margin
+  const zc0Of = (H) => H - D + half;           // lowest ridge centre (plug tip)
+  const ramp = TAU / 3;                        // ends shrink over 120°
+  const tipDepth = (ph) => d * (0.08 + 0.92 * Math.min(1, ph / ramp));
+
+  return {
+    rOuter, rPlug, rPlugIn, grooveDepth, threadDepth,
+    // Material cut from the tube's top wall (inside of the collar).
+    tubeCut(wasm, H) {
+      const cuts = [];
+      if (type === "screw") {
+        // groove from the plug tip's depth up through the top face; its lower end shrinks out
+        const zc0 = zc0Of(H), phi1 = (TAU * (H + P - zc0)) / P;
+        cuts.push(thread(wasm, ci, 0, phi1, zc0, tipDepth));
+      }
+      if (type === "snap") {
+        // groove faceted like the tube's rings but turned half a facet, so its
+        // edges cross the bore's facets cleanly (no slivers in float32 STL)
+        const zc = H - D / 2, apex = ci - c + b + cr, r = ci - 0.5, n = Math.max(64, s.N * p.pointsPerWave);
+        const cs = new wasm.CrossSection([[[r, zc - (apex - r)], [apex, zc], [r, zc + (apex - r)]]]);
+        const g = cs.revolve(n); cs.delete();
+        cuts.push(g.rotate([0, 0, 180 / n])); g.delete();
+      }
+      return cuts;
+    },
+    lid(wasm, H, opts = {}) {
+      const { Manifold } = wasm;
+      const zb = H - D;
+      const parts = [Manifold.cylinder(T, rOuter, rOuter, seg).translate([0, 0, H])];
+      // plug with a 45° chamfer at the tip so it finds the bore
+      const m = type === "snap" ? b + 0.3 : 0.6;
+      parts.push(rev(wasm, [[rPlugIn, zb], [rPlug - m, zb], [rPlug, zb + m], [rPlug, H + 0.5], [rPlugIn, H + 0.5]]));
+      if (type === "screw") {
+        const zc0 = zc0Of(H), phi1 = (TAU * (H + 0.5 - zc0)) / P;
+        parts.push(thread(wasm, rPlug, 0, phi1, zc0, tipDepth));
+      }
+      if (type === "snap") {
+        const zc = H - D / 2, apex = rPlug + b, r = rPlug - 0.05;
+        parts.push(rev(wasm, [[r, zc - b - 0.05], [apex, zc], [r, zc + b + 0.05]]));
+      }
+      let lid = Manifold.union(parts);
+      for (const x of parts) x.delete();
+      const cuts = [];
+      if (type === "snap") {
+        const n = Math.round(p.snapSlots), w = 1.5, len = 0.7 * D;
+        for (let i = 0; i < n; i++)
+          cuts.push(Manifold.cube([p.lidWall + b + 3, w, len + 1]).translate([rPlugIn - 1, -w / 2, zb - 1]).rotate([0, 0, (360 * i) / n]));
+      }
+      // label on the inside of the plate (faces up when printed: no bridges), mirrored so it reads from inside
+      if (opts.label) for (const c of plateLabelCuts(wasm, opts.label, 0, 0, H + 0.5, Math.min(8, 0.3 * rPlugIn), 0.5)) {
+        cuts.push(c.mirror([0, 1, 0]).translate([0, 0, -1])); c.delete();
+      }
+      let slitArea = 0;
+      if (p.lidSlits) {
+        const cs = slitPattern(wasm, rPlugIn - p.slitRib, p);
+        if (cs) { slitArea = cs.area(); cuts.push(cs.extrude(T + 2).translate([0, 0, H - 1])); cs.delete(); }
+      }
+      if (cuts.length) {
+        const cut = Manifold.union(cuts), out = lid.subtract(cut);
+        for (const x of [...cuts, cut, lid]) x.delete();
+        lid = out;
+      }
+      const print = lid.rotate([180, 0, 0]).translate([0, 0, H + T]);
+      return { manifold: lid, print, slitArea };
+    },
+  };
+}
+
+// ---- lid fit test --------------------------------------------------------------
+// A short ring of the tube's top wall (with its thread or bead) and one lid
+// per clearance, the clearance engraved on top. Saves printing the whole tube.
+function fitValues(p) {
+  const out = [];
+  const lo = Math.min(p.fitFrom, p.fitTo), hi = Math.max(p.fitFrom, p.fitTo);
+  for (let v = lo; v <= hi + 1e-9 && out.length < 20; v += p.fitStep) out.push(Math.round(v * 1000) / 1000);
+  return out;
+}
+
+function checkFitTest(p) {
+  const errs = [];
+  if (!p.lidType || p.lidType === "none") return ["Lid: choose a lid type for the fit test"];
+  for (const k of ["fitFrom", "fitTo", "fitStep"]) if (!(p[k] > 0)) errs.push(`${LABELS[k]}: enter a number above 0`);
+  if (errs.length) return errs;
+  const fits = fitValues(p);
+  if (fits.length > 8) errs.push("Fit step: more than 8 lids. Raise the step or narrow the range");
+  for (const f of [fits[0], fits[fits.length - 1]]) for (const e of check({ ...p, fit: f })) if (!errs.includes(e)) errs.push(e);
+  return errs;
+}
+
+function buildFitTest(wasm, p) {
+  const errs = checkFitTest(p);
+  if (errs.length) throw new Error(errs.join("; "));
+  const s = spec(p), fits = fitValues(p);
+  const Hc = Math.round((p.lidDepth + 3) * 1024) / 1024;      // ring height: lid depth + 3 mm below
+  const co = s.rOut - p.topInset, ci = s.rIn + p.topInset, seg = Math.max(96, Math.round(co * 4));
+  const wall = wasm.Manifold.cylinder(Hc, co, co, seg).subtract(wasm.Manifold.cylinder(Hc + 2, ci, ci, seg).translate([0, 0, -1]));
+  const cuts = lidParts(s, { ...p, fit: fits[0] }).tubeCut(wasm, Hc);   // collar groove does not depend on the fit
+  const cut = wasm.Manifold.union(cuts), ring = wall.subtract(cut);
+  for (const m of [wall, cut, ...cuts]) m.delete();
+  const lids = fits.map((fit) => {
+    const L = lidParts(s, { ...p, fit, lidSlits: false });
+    const r = L.lid(wasm, Hc, { label: fit.toFixed(2) });
+    const out = { fit, print: r.print, outerDiameter: 2 * L.rOuter, volume: r.manifold.volume(), status: r.manifold.status() };
+    r.manifold.delete();
+    return out;
+  });
+  return { ring, lids, ringHeight: Hc, ringVolume: ring.volume(), ringStatus: ring.status() };
+}
+
+// ---- slits -------------------------------------------------------------------
+// Parallel slits inside radius R, split by cross ribs so none is longer than
+// slitLength. Returns a CrossSection (caller deletes) or null if none fit.
+function slitPattern(wasm, R, p) {
+  const w = p.slitWidth, rib = p.slitRib, pitch = w + rib, rects = [];
+  if (R <= w) return null;
+  const rows = Math.floor((2 * R - w) / pitch) + 1;
+  for (let j = 0; j < rows; j++) {
+    const y = (j - (rows - 1) / 2) * pitch, edge = Math.abs(y) + w / 2;
+    if (edge >= R) continue;
+    const span = 2 * Math.sqrt(R * R - edge * edge);
+    if (span < 2 * w) continue;
+    const k = Math.max(1, Math.ceil((span + rib) / (p.slitLength + rib)));
+    const len = (span - (k - 1) * rib) / k;
+    if (len < w) continue;
+    for (let i = 0; i < k; i++) {
+      const x = -span / 2 + i * (len + rib);
+      rects.push([[x, y - w / 2], [x + len, y - w / 2], [x + len, y + w / 2], [x, y + w / 2]]);
+    }
+  }
+  if (!rects.length) return null;
+  return new wasm.CrossSection(rects, "Positive");
+}
+
+// ---- calibration tower --------------------------------------------------------
+// Sections of falling waves per cm, densest at the bottom. Each section sits on
+// a closed ring engraved with its actual waves per cm (seven-segment digits).
+const SEGMENTS = {
+  "0": "abcdef", "1": "bc", "2": "abged", "3": "abgcd", "4": "fgbc", "5": "afgcd",
+  "6": "afgedc", "7": "abc", "8": "abcdefg", "9": "abcdfg",
+};
+
+// Seven-segment glyph rectangles [u0, u1, v0, v1] for `text`, and its width.
+function glyphs(text, th) {
+  const cw = 0.6 * th, sw = Math.max(0.6, 0.16 * th), gap = 1.2 * sw;
+  const rects = [];                        // [u0, u1, z0, z1] in the ring's unrolled surface
+  let u = 0;
+  for (const ch of text) {
+    if (ch === ".") { rects.push([u, u + sw, 0, sw]); u += sw + gap; continue; }
+    const on = SEGMENTS[ch] || "";
+    const seg = {
+      a: [0, cw, th - sw, th], d: [0, cw, 0, sw], g: [0, cw, (th - sw) / 2, (th + sw) / 2],
+      f: [0, sw, th / 2, th], e: [0, sw, 0, th / 2], b: [cw - sw, cw, th / 2, th], c: [cw - sw, cw, 0, th / 2],
+    };
+    for (const k of on) { const r = seg[k]; rects.push([u + r[0], u + r[1], r[2], r[3]]); }
+    u += cw + gap;
+  }
+  return { rects, total: u - gap };
+}
+
+// Engraving on a flat face at height zTop, read from above (+z), centred on (cx, cy).
+function plateLabelCuts(wasm, text, cx, cy, zTop, height, depth) {
+  const { rects, total } = glyphs(text, height);
+  return rects.map(([u0, u1, a, b]) => wasm.Manifold.cube([u1 - u0, b - a, depth + 1])
+    .translate([cx - total / 2 + u0, cy - height / 2 + a, zTop - depth]));
+}
+
+// Engraving on the outside of a ring of radius R, centred at `angle` degrees.
+function labelCuts(wasm, text, R, z0, height, depth, angle) {
+  const { Manifold } = wasm;
+  const { rects, total } = glyphs(text, height), cuts = [];
+  for (const [u0, u1, a, b] of rects) {
+    const um = (u0 + u1) / 2 - total / 2, deg = angle + (um / R) * 180 / Math.PI, w = u1 - u0;
+    cuts.push(Manifold.cube([depth + 1, w, b - a]).translate([R - depth, -w / 2, z0 + a]).rotate([0, 0, deg]));
+  }
+  return cuts;
+}
+
+function buildTower(wasm, p) {
+  const { Manifold } = wasm;
+  const errs = checkTower(p);
+  if (errs.length) throw new Error(errs.join("; "));
+  const snap = (x) => Math.round(x * 1024) / 1024;
+  const style = p.towerRings || "label";
+  const ring = snap(p.towerRing), thin = snap(p.towerThin), end = 2;    // end: base and top ring without labels
+  // bottom and top closed height of section i (of n)
+  const closed = (i, n) => {
+    const last = i === n - 1;
+    if (style === "label") return [ring, last ? Math.max(2, snap(p.towerRing / 2)) : 1];
+    if (style === "thin") return [i === 0 ? end : 0, last ? end : thin];
+    return [i === 0 ? end : 0, last ? end : 0];
+  };
+  const seen = new Set(), sections = [], notes = [];
+  for (const v of towerValues(p)) {
+    const N = spec({ ...p, wavesPerCm: v }).N;
+    if (seen.has(N)) { notes.push(`${v.toFixed(2)} rounds to the same ${N} waves per turn as the section below; skipped`); continue; }
+    seen.add(N); sections.push(v);
+  }
+  const parts = [], rows = [];
+  let z = 0;
+  sections.forEach((v, i) => {
+    const [bot, top] = closed(i, sections.length);
+    const q = {
+      ...p, wavesPerCm: v, floor: 0, lidType: "none", floorSlits: false, skipCheck: true,
+      bottomSolid: bot, topSolid: top, height: snap(bot + p.towerSection + top),
+      bottomInset: i === 0 ? 0 : p.topInset,
+    };
+    const { tube, stats } = build(wasm, q);
+    const label = stats.wavesPerCm.toFixed(2);
+    let labelled = tube;
+    if (style === "label") {
+      const R = spec(q).rOut - q.bottomInset;   // outer radius of the label ring
+      const th = Math.min(ring - 1.6, 10);
+      const cuts = labelCuts(wasm, label, R, (ring - th) / 2, th, 0.5, -45);
+      const cut = Manifold.union(cuts);
+      labelled = tube.subtract(cut);
+      for (const m of [...cuts, cut, tube]) m.delete();
+    }
+    parts.push(labelled.translate([0, 0, z])); labelled.delete();
+    rows.push({ label, z0: z, z1: z + q.height, wavesPerCm: stats.wavesPerCm, asked: v, wavesPerTurn: stats.wavesPerTurn,
+      bridgeSpanMax: stats.bridgeSpanMax, contactPerInterface: stats.contactPerInterface, contactPatches: stats.contactPatches,
+      openFraction: stats.openFraction, minEdgeRadius: stats.minEdgeRadius });
+    z += q.height;
+  });
+  const tower = Manifold.union(parts);
+  for (const m of parts) m.delete();
+  const s = spec({ ...p, wavesPerCm: 1 });
+  return {
+    tube: tower,
+    stats: { sections: rows, notes, height: z, outerDiameter: 2 * s.rOut, volume: tower.volume(), triangles: tower.numTri(),
+      genus: tower.genus(), status: tower.status(), shells: tower.decompose().map((m) => (m.delete(), 1)).length },
+  };
 }
 
 // Binary STL from a manifold-3d Manifold.
@@ -1476,7 +2025,7 @@ function toSTL(tube) {
   return buf;
 }
 
-return {DEFAULTS, spec, LABELS, crestRadius, check, build, toSTL};
+return {DEFAULTS, NUMBER_KEYS, spec, LABELS, crestRadius, maxWavesPerCm, check, towerValues, checkTower, build, lidParts, fitValues, checkFitTest, buildFitTest, slitPattern, buildTower, toSTL};
 })();
 </script>
 <script>window.__loaded.wavetube = typeof window.WaveTube === "object";</script>
@@ -1511,14 +2060,32 @@ return {DEFAULTS, spec, LABELS, crestRadius, check, build, toSTL};
     const t = String(text).trim().replace(/\s+/g, "").replace(",", ".");
     return /^[-+]?(\d+\.?\d*|\.\d+)$/.test(t) ? Number(t) : NaN;
   }
+  const kind = (k) => typeof WT.DEFAULTS[k];     // number, string (select) or boolean (checkbox)
+  const modeEl = () => document.querySelector('input[name="mode"]:checked');
   function readForm() {
-    const p = {};
+    const p = { mode: modeEl() ? modeEl().value : "tube" };
     for (const k of KEYS) {
-      p[k] = parseNum($(k).value);
-      $(k).setAttribute("aria-invalid", Number.isFinite(p[k]) ? "false" : "true");
+      const el = $(k);
+      if (kind(k) === "boolean") p[k] = el.checked;
+      else if (kind(k) === "string") p[k] = el.value;
+      else {
+        p[k] = parseNum(el.value);
+        el.setAttribute("aria-invalid", Number.isFinite(p[k]) ? "false" : "true");
+      }
     }
     p.pointsPerWave = Math.round(p.pointsPerWave);
+    p.snapSlots = Math.round(p.snapSlots);
     return p;
+  }
+  // Show only the fields that apply to what is being made.
+  function syncFields(p) {
+    const lid = p.lidType !== "none";
+    document.querySelectorAll("[data-show]").forEach((el) => { el.hidden = el.dataset.show !== p.mode; });
+    document.querySelectorAll("[data-lid]").forEach((el) => {
+      const v = el.dataset.lid; el.hidden = !lid || (v !== "any" && v !== p.lidType);
+    });
+    document.querySelectorAll("[data-slits]").forEach((el) => { el.hidden = !(p.floorSlits || (lid && p.lidSlits)); });
+    document.querySelectorAll("[data-ring]").forEach((el) => { el.hidden = el.dataset.ring !== p.towerRings; });
   }
   // Arrow keys step the value; keep the separator the person typed.
   document.querySelectorAll("input[data-step]").forEach((el) => el.addEventListener("keydown", (e) => {
@@ -1532,15 +2099,29 @@ return {DEFAULTS, spec, LABELS, crestRadius, check, build, toSTL};
     el.value = out;
     el.dispatchEvent(new Event("input", { bubbles: true }));
   }));
-  function fillForm(p) { for (const k of KEYS) $(k).value = p[k]; }
+  function fillForm(p) {
+    for (const k of KEYS) {
+      if (kind(k) === "boolean") $(k).checked = !!p[k];
+      else $(k).value = p[k];
+    }
+    if (p.mode) document.querySelectorAll('input[name="mode"]').forEach((el) => { el.checked = el.value === p.mode; });
+  }
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem("waveTube.params") || "null"); } catch (e) { saved = null; }
   fillForm(WT.DEFAULTS);
   // remembered values (this format, or the shapes version's {shape, tube} format)
   const remembered = saved && saved.tube ? saved.tube : saved;
-  if (remembered && KEYS.every((k) => typeof remembered[k] === "number")) fillForm(remembered);
+  if (remembered && typeof remembered === "object") {
+    // values from older versions lack the newer keys: keep the defaults for those
+    const merged = { ...WT.DEFAULTS };
+    for (const k of KEYS) if (typeof remembered[k] === kind(k)) merged[k] = remembered[k];
+    if (remembered.mode === "tower" || remembered.mode === "tube") merged.mode = remembered.mode;
+    fillForm(merged);
+  }
+  syncFields(readForm());
   $("reset").addEventListener("click", () => { fillForm(WT.DEFAULTS); schedule(); });
-  $("params").addEventListener("input", () => schedule());
+  $("params").addEventListener("input", () => { syncFields(readForm()); schedule(); });
+  $("params").addEventListener("change", () => { syncFields(readForm()); schedule(); });
   $("params").addEventListener("submit", (e) => e.preventDefault());
 
   // ---- viewer (optional: figures and export work without WebGL) ---------
@@ -1561,9 +2142,13 @@ return {DEFAULTS, spec, LABELS, crestRadius, check, build, toSTL};
     const sun = new THREE.DirectionalLight(0xffffff, 0.8); sun.position.set(1, 2, 1.5); scene.add(sun);
     const back = new THREE.DirectionalLight(0xffffff, 0.3); back.position.set(-1.5, -0.5, -1); scene.add(back);
     const material = new THREE.MeshStandardMaterial({ color: 0xd9772e, roughness: 0.55, metalness: 0.0, side: THREE.DoubleSide, clippingPlanes: [] });
+    const material2 = material.clone();
     const clip = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0);
-    view = { renderer, scene, camera, controls, material, clip, mesh: null };
-    const themeColors = () => material.color.set(cssColor("--model") || "#d9772e");
+    view = { renderer, scene, camera, controls, material, material2, clip, meshes: [] };
+    const themeColors = () => {
+      material.color.set(cssColor("--model") || "#d9772e");
+      material2.color.set(cssColor("--model-2") || "#4f8a80");
+    };
     themeColors();
     window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", themeColors);
     new MutationObserver(themeColors).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
@@ -1583,29 +2168,41 @@ return {DEFAULTS, spec, LABELS, crestRadius, check, build, toSTL};
     $("cut").disabled = true;
   }
 
-  function show(tube, p) {
-    if (!view) return;
-    const m = tube.getMesh(), np = m.numProp, v = m.vertProperties, t = m.triVerts;
+  function geometry(manifold, dz) {
+    const m = manifold.getMesh(), np = m.numProp, v = m.vertProperties, t = m.triVerts;
     const pos = new Float32Array(t.length * 3);
-    for (let i = 0; i < t.length; i++) { const k = t[i] * np; pos[3 * i] = v[k]; pos[3 * i + 1] = v[k + 2]; pos[3 * i + 2] = -v[k + 1]; }
+    for (let i = 0; i < t.length; i++) { const k = t[i] * np; pos[3 * i] = v[k]; pos[3 * i + 1] = v[k + 2] + dz; pos[3 * i + 2] = -v[k + 1]; }
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
     g.computeVertexNormals();
-    if (view.mesh) { view.scene.remove(view.mesh); view.mesh.geometry.dispose(); }
-    view.mesh = new THREE.Mesh(g, view.material); view.scene.add(view.mesh);
-    const key = `${p.outerDiameter}|${p.height}`;
+    return g;
+  }
+  // The lid is shown lifted above the tube, the way it goes on.
+  function show(cur) {
+    if (!view) return;
+    for (const m of view.meshes) { view.scene.remove(m); m.geometry.dispose(); }
+    view.meshes = [];
+    const p = cur.params, tower = cur.mode === "tower";
+    const H = tower ? cur.stats.height : p.height;
+    const lift = Math.max(8, 0.12 * H);
+    const parts = [[cur.tube, 0, view.material]];
+    if (cur.lid) parts.push([cur.lid, lift, view.material2]);
+    for (const [m, dz, mat] of parts) { const mesh = new THREE.Mesh(geometry(m, dz), mat); view.scene.add(mesh); view.meshes.push(mesh); }
+    const top = cur.lid ? H + p.lidTop + lift : H;
+    const D = cur.lid ? cur.stats.lid.outerDiameter : p.outerDiameter;
+    const key = `${D}|${top}`;
     if (key !== framedFor) {               // re-frame only when the size changes
       framedFor = key;
-      const cam = view.camera, r = Math.hypot(p.outerDiameter / 2, p.height / 2);
+      const cam = view.camera, r = Math.hypot(D / 2, top / 2);
       const dist = r / Math.sin((cam.fov * Math.PI) / 360) * 1.08;
-      view.controls.target.set(0, p.height / 2, 0);
-      cam.position.set(dist * 0.62, p.height / 2 + dist * 0.42, dist * 0.66);
+      view.controls.target.set(0, top / 2, 0);
+      cam.position.set(dist * 0.62, top / 2 + dist * 0.42, dist * 0.66);
       cam.near = dist / 100; cam.far = dist * 10; cam.updateProjectionMatrix();
     }
   }
   $("cut").addEventListener("change", (e) => {
     if (!view) return;
-    view.material.clippingPlanes = e.target.checked ? [view.clip] : []; view.material.needsUpdate = true;
+    for (const m of [view.material, view.material2]) { m.clippingPlanes = e.target.checked ? [view.clip] : []; m.needsUpdate = true; }
   });
 
   // ---- readout -----------------------------------------------------------
@@ -1627,6 +2224,17 @@ return {DEFAULTS, spec, LABELS, crestRadius, check, build, toSTL};
       ["Volume", `${fmt(s.volume / 1000)} <span>cm³ ≈ ${fmt(s.volume / 1000 * PETG, 0)} g PETG</span>`],
       ["Triangles", `${s.triangles.toLocaleString("en")}`],
     ];
+    if (p.floorSlits && s.floorSlitArea) rows.push(["Floor slits", `${fmt(s.floorSlitArea, 0)} <span>mm² open</span>`]);
+    const L = s.lid;
+    if (L) {
+      const kindTxt = { screw: "Screw-on", snap: "Snap-on", glue: "Glue-on" }[L.type];
+      rows.push(["Lid", `${kindTxt}`], ["Lid plate Ø", `${fmt(L.outerDiameter)} <span>mm</span>`], ["Plug Ø", `${fmt(L.plugDiameter, 2)} <span>mm</span>`], ["Lid height", `${fmt(L.height)} <span>mm</span>`]);
+      if (L.type === "screw") rows.push(["Thread", `${fmt(p.threadPitch, 1)} <span>mm pitch · ${fmt(L.threadDepth, 2)} deep</span>`]);
+      if (L.type === "snap") rows.push(["Snap groove", `${fmt(L.grooveDepth, 2)} <span>mm deep in the top wall</span>`]);
+      if (p.lidSlits && L.slitArea) rows.push(["Lid slits", `${fmt(L.slitArea, 0)} <span>mm² open</span>`]);
+      rows.push(["Lid volume", `${fmt(L.volume / 1000)} <span>cm³ ≈ ${fmt(L.volume / 1000 * PETG, 0)} g PETG</span>`]);
+    }
+    $("sectionsWrap").hidden = true;
     $("figs").innerHTML = rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
   }
   function notes(list) {
@@ -1642,7 +2250,42 @@ return {DEFAULTS, spec, LABELS, crestRadius, check, build, toSTL};
     if (s.minEdgeRadius < 1.0) n.push(["warn", `The tightest curve is ${fmt(s.minEdgeRadius, 2)} mm. Printers slow down and round off curves this tight.`]);
     if (p.bandHeight < 1.0) n.push(["warn", "Bands under 1 mm are only a few layers tall. Check the slicer preview."]);
     if (s.genus < 0 || s.status !== "NoError") n.push(["bad", `The mesh is not a clean solid (${s.status}). Change a value and try again.`]);
-    if (!n.length) n.push(["ok", "Within the tested range: closed solid, bridges and density as printed in PETG."]);
+    const L = s.lid;
+    if (L) {
+      if (L.genus < 0 || L.status !== "NoError") n.push(["bad", `The lid mesh is not a clean solid (${L.status}). Change a value and try again.`]);
+      if (p.fit < 0.2) n.push(["warn", `A fit of ${p.fit} mm per side often binds or fuses. Test-print a short lid first.`]);
+      if (L.type === "snap" && p.snapSlots === 0) n.push(["warn", "A snap plug without relief slots has to squeeze past the groove's edge. Expect it to crack or not go in with PETG or PLA."]);
+      if (L.type === "screw" && p.threadPitch < 2.5) n.push(["warn", "Threads finer than 2.5 mm pitch print poorly at 0.6 mm nozzles."]);
+    }
+    if ((p.floorSlits || (L && p.lidSlits)) && p.slitWidth > p.maxGap)
+      n.push(["warn", `Slits of ${p.slitWidth} mm are wider than the wall's ${p.maxGap} mm gaps: particles the wall holds back can leave through the slits.`]);
+    if (!n.length) n.push(["ok", L ? "Within the tested range. The lid prints upside down, plate on the bed; test the fit with a short print." : "Within the tested range: closed solid, bridges and density as printed in PETG."]);
+    return n;
+  }
+  function towerReadout(s, p) {
+    const rows = [
+      ["Sections", `${s.sections.length}`],
+      ["Waves per cm", `${s.sections[0].label} → ${s.sections[s.sections.length - 1].label}`],
+      ["Height", `${fmt(s.height)} <span>mm</span>`],
+      ["Outer diameter", `${fmt(s.outerDiameter)} <span>mm</span>`],
+      ["Volume", `${fmt(s.volume / 1000)} <span>cm³ ≈ ${fmt(s.volume / 1000 * PETG, 0)} g PETG</span>`],
+      ["Triangles", `${s.triangles.toLocaleString("en")}`],
+    ];
+    $("figs").innerHTML = rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
+    const head = "<thead><tr><th>Section</th><th>Engraved</th><th>Waves / turn</th><th>Longest bridge</th><th>Contact per joint</th><th>Open area</th><th>Height</th></tr></thead>";
+    const body = s.sections.map((r, i) => {
+      const br = r.bridgeSpanMax > BRIDGE_TESTED ? "bad" : r.bridgeSpanMax > BRIDGE_RULE ? "warn" : "";
+      const dn = r.wavesPerCm < DENSITY_MIN ? "warn" : "";
+      const name = i === 0 ? "1 (bottom)" : i === s.sections.length - 1 ? `${i + 1} (top)` : `${i + 1}`;
+      return `<tr><td>${name}</td><td class="${dn}">${r.label}</td><td>${r.wavesPerTurn}</td><td class="${br}">${fmt(r.bridgeSpanMax)} mm</td>` +
+        `<td>${fmt(r.contactPerInterface, 0)} mm² · ${r.contactPatches}</td><td>${fmt(100 * r.openFraction)} %</td><td>${fmt(r.z0, 0)}–${fmt(r.z1, 0)} mm</td></tr>`;
+    }).join("");
+    $("sections").innerHTML = head + `<tbody>${body}</tbody>`;
+    $("sectionsWrap").hidden = false;
+    const n = s.notes.map((t) => ["warn", t[0].toUpperCase() + t.slice(1) + "."]);
+    if (s.genus < 0 || s.status !== "NoError" || s.shells !== 1) n.push(["bad", `The tower mesh is not one clean solid (${s.status}, ${s.shells} parts). Change a value and try again.`]);
+    if (s.sections.some((r) => r.bridgeSpanMax > BRIDGE_TESTED)) n.push(["warn", "The top sections bridge farther than any PETG test (12.4 mm); that is what the tower is for, but expect sagging there."]);
+    n.push(["ok", "Print upright, no supports, perimeters only. Look at the bridges from inside and squeeze each section: pick the sparsest one that looks clean and holds."]);
     return n;
   }
 
@@ -1650,24 +2293,35 @@ return {DEFAULTS, spec, LABELS, crestRadius, check, build, toSTL};
   let wasm = null, current = null, timer = null, pending = false;
   function setStatus(text, cls = "") { const el = $("status"); el.textContent = text; el.className = "status " + cls; }
   function schedule() { clearTimeout(timer); timer = setTimeout(run, 250); }
+  function dispose(c) { if (!c) return; for (const k of ["tube", "lid", "lidPrint"]) if (c[k]) c[k].delete(); }
   function run() {
     if (!wasm) { pending = true; return; }
     const p = readForm();
-    const errs = WT.check(p);
-    if (errs.length) { setStatus("Check the values", "bad"); notes(errs.map((e) => ["bad", e + "."])); $("save").disabled = true; return; }
+    syncFields(p);
+    const tower = p.mode === "tower";
+    const errs = tower ? WT.checkTower(p) : WT.check(p);
+    if (errs.length) {
+      setStatus("Check the values", "bad"); notes(errs.map((e) => ["bad", e + "."]));
+      $("save").disabled = true; $("saveLid").disabled = true; $("saveFit").disabled = true; return;
+    }
     try { localStorage.setItem("waveTube.params", JSON.stringify(p)); } catch (e) { /* storage unavailable */ }
     setStatus("Building…", "busy");
     requestAnimationFrame(() => setTimeout(() => {
       const t0 = performance.now();
       try {
-        const { tube, stats } = WT.build(wasm, p);
-        if (current) current.tube.delete();
-        current = { tube, stats, params: p };
-        show(tube, p); figs(stats, p); notes(advice(stats, p));
+        const r = tower ? WT.buildTower(wasm, p) : WT.build(wasm, p);
+        dispose(current);
+        current = { ...r, params: p, mode: p.mode };
+        show(current);
+        if (tower) notes(towerReadout(r.stats, p)); else { figs(r.stats, p); notes(advice(r.stats, p)); }
         setStatus(`Built in ${((performance.now() - t0) / 1000).toFixed(1)} s`);
+        $("save").textContent = tower ? "Download tower STL" : "Download tube STL";
         $("save").disabled = false;
+        $("saveLid").hidden = !r.lid; $("saveLid").disabled = !r.lid;
+        $("saveFit").hidden = !r.lid; $("saveFit").disabled = !r.lid;
       } catch (e) {
-        setStatus("Build failed", "bad"); notes([["bad", String(e.message || e)]]); $("save").disabled = true;
+        setStatus("Build failed", "bad"); notes([["bad", String(e.message || e)]]);
+        $("save").disabled = true; $("saveLid").disabled = true; $("saveFit").disabled = true;
       }
     }, 0));
   }
@@ -1701,25 +2355,61 @@ return {DEFAULTS, spec, LABELS, crestRadius, check, build, toSTL};
     e.setUint32(12, size, true); e.setUint32(16, offset, true);
     return new Blob([...parts, ...central, new Uint8Array(e.buffer)], { type: "application/zip" });
   }
-  $("save").addEventListener("click", async () => {
-    if (!current) return;
-    const p = current.params;
-    const base = `wave_tube_d${p.outerDiameter}_h${p.height}_${p.wavesPerCm}wpcm`;
-    const stl = new Uint8Array(WT.toSTL(current.tube));
+  function baseName(c) {
+    const p = c.params;
+    if (c.mode === "tower") {
+      const r = c.stats.sections;
+      return `wave_tower_d${p.outerDiameter}_${r[0].label}-${r[r.length - 1].label}wpcm`;
+    }
+    return `wave_tube_d${p.outerDiameter}_h${p.height}_${p.wavesPerCm}wpcm`;
+  }
+  async function download(name, manifold) {
+    const c = current, stl = new Uint8Array(WT.toSTL(manifold));
     const dl = await downloadsReady;
     try {
       if (dl) {
-        const settings = new TextEncoder().encode(JSON.stringify({ params: p, stats: current.stats }, null, 2));
-        await dl.save({ filename: `${base}.zip`, data: zip([{ name: `${base}.stl`, data: stl }, { name: `${base}.json`, data: settings }]) });
+        const settings = new TextEncoder().encode(JSON.stringify({ params: c.params, stats: c.stats }, null, 2));
+        await dl.save({ filename: `${name}.zip`, data: zip([{ name: `${name}.stl`, data: stl }, { name: `${name}.json`, data: settings }]) });
         $("savehint").textContent = "Saved.";
       } else {
         const a = document.createElement("a");
-        a.href = URL.createObjectURL(new Blob([stl], { type: "model/stl" })); a.download = `${base}.stl`;
+        a.href = URL.createObjectURL(new Blob([stl], { type: "model/stl" })); a.download = `${name}.stl`;
         document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
       }
     } catch (e) {
       $("savehint").textContent = e && e.code === "declined" ? "Download cancelled." : `Could not save: ${(e && e.message) || e}`;
     }
+  }
+  $("save").addEventListener("click", () => { if (current) download(baseName(current), current.tube); });
+  // Fit test: built on demand, saved as one zip (ring + one lid per fit + settings).
+  $("saveFit").addEventListener("click", async () => {
+    if (!current || !current.lid) return;
+    const p = current.params, errs = WT.checkFitTest(p);
+    if (errs.length) { notes(errs.map((e) => ["bad", e + "."])); return; }
+    $("savehint").textContent = "Building the fit test…";
+    await new Promise((r) => setTimeout(r, 30));
+    let ft;
+    try { ft = WT.buildFitTest(wasm, p); } catch (e) { $("savehint").textContent = `Could not build the fit test: ${e.message || e}`; return; }
+    const name = `${baseName(current)}_fit_test_${p.lidType}`;
+    const files = [{ name: `${name}_ring.stl`, data: new Uint8Array(WT.toSTL(ft.ring)) }];
+    for (const l of ft.lids) files.push({ name: `${name}_lid_fit_${l.fit.toFixed(2)}.stl`, data: new Uint8Array(WT.toSTL(l.print)) });
+    files.push({ name: `${name}.json`, data: new TextEncoder().encode(JSON.stringify({ params: p, fits: ft.lids.map((l) => l.fit), ringHeight: ft.ringHeight }, null, 2)) });
+    ft.ring.delete(); for (const l of ft.lids) l.print.delete();
+    const blob = zip(files), dl = await downloadsReady;
+    try {
+      if (dl) await dl.save({ filename: `${name}.zip`, data: blob });
+      else {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob); a.download = `${name}.zip`;
+        document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      }
+      $("savehint").textContent = `Fit test: a ${fmt(ft.ringHeight)} mm ring and ${ft.lids.length} lids (${ft.lids.map((l) => l.fit.toFixed(2)).join(", ")} mm).`;
+    } catch (e) {
+      $("savehint").textContent = e && e.code === "declined" ? "Download cancelled." : `Could not save: ${(e && e.message) || e}`;
+    }
+  });
+  $("saveLid").addEventListener("click", () => {
+    if (current && current.lidPrint) download(`${baseName(current)}_lid_${current.stats.lid.type}`, current.lidPrint);
   });
 
   // ---- start -------------------------------------------------------------
